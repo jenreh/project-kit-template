@@ -20,8 +20,14 @@
 	"customizations": {
 		"vscode": {
 			"settings": {
-				"python.defaultInterpreterPath": "/usr/local/bin/python",
-				"python.envFile": "${workspaceFolder}/.env"
+				"python.defaultInterpreterPath": "/workspaces/{{ project_name }}/.venv/bin/python",
+				// zsh-autoswitch-virtualenv activates .venv; the extension would
+				// also offer a host venv such as .venv.mac
+				"python-envs.terminal.autoActivationType": "off",
+				"python.envFile": "${workspaceFolder}/.env",
+				// ty provides the language services, so Pylance stays off
+				"python.languageServer": "None",
+				"ty.disableLanguageServices": false
 			},
 			"extensions": [
 				"-dbaeumer.vscode-eslint",
@@ -64,8 +70,8 @@
 				"redhat.vscode-yaml",
 				"sndst00m.vscode-native-svg-preview",
 				"tamasfe.even-better-toml",
+				"taskfile.taskfile",
 				"teticio.python-envy",
-				"Upstash.context7-mcp",
 				"vscode-icons-team.vscode-icons",
 				"yzhang.markdown-all-in-one"
 			]

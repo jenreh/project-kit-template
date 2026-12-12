@@ -1,7 +1,9 @@
 services:
   app:
     container_name: {{ project_name }}-dev
-    image: {{ project_name }}/ui-dev
+    image: {{ project_name }}/dev-app
+    mem_limit: 8g
+    cpus: 4
     build:
       # The Dockerfile copies nothing, so only send this folder as build context
       context: .
@@ -22,6 +24,8 @@ services:
 
   db:
     container_name: {{ project_name }}-dev-db
+    mem_limit: 3g
+    cpus: 2
     image: pgvector/pgvector:0.8.7-pg18-trixie
     restart: unless-stopped
     volumes:
@@ -39,7 +43,7 @@ services:
 {%- endif %}
 
 networks:
-  {{ project_name }}-network:
+  {{ project_name }}-dev-network:
     driver: bridge
 
 volumes:
