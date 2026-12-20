@@ -83,6 +83,7 @@ EXPECT_PRESENT = {
         ".devcontainer/devcontainer.json",
         ".devcontainer/initdb/01-pgvector.sh",
         ".claude/settings.json",
+        "Dockerfile",
     ],
     "reflex-full": [".env.default", "scripts/init_env.py", "app/app.py", "Dockerfile", "terraform/deploy.py", "alembic.ini"],
 }
@@ -96,7 +97,7 @@ EXPECT_ABSENT = {
         "terraform",
         "scripts/init_env.py",
     ],
-    "python-db-docker": ["app", "Dockerfile", "rxconfig.py"],
+    "python-db-docker": ["app", "docker-compose.yml", "start.sh", "rxconfig.py"],
     "reflex-full": ["render_check", "tests/test_smoke.py"],
 }
 

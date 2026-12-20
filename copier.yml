@@ -105,7 +105,7 @@ use_devcontainer:
 
 include_docker:
   type: bool
-  help: Include Docker tooling (Dockerfile + compose for reflex; docker task otherwise)
+  help: Include Docker tooling (Dockerfile and docker tasks; compose too for reflex)
   default: "{{ project_type == 'reflex' }}"
 
 devcontainer_docker:
@@ -225,8 +225,9 @@ _exclude:
   - "{% if not (project_type == 'reflex' or include_db) %}/alembic.ini{% endif %}"
   - "{% if project_type != 'reflex' %}/alembic/versions/2025_12_30_appkit_user_0.10.0.py{% endif %}"
   - "{% if project_type != 'reflex' %}/alembic/versions/2026_11_02_appkit_user_1.18.0.py{% endif %}"
-  # docker (root files only; .devcontainer/ Dockerfile + compose are separate)
-  - "{% if not (project_type == 'reflex' and include_docker) %}/Dockerfile{% endif %}"
+  # docker (root files only; .devcontainer/ Dockerfile + compose are separate).
+  # The Dockerfile branches on project_type; compose and start.sh are reflex-only.
+  - "{% if not include_docker %}/Dockerfile{% endif %}"
   - "{% if not (project_type == 'reflex' and include_docker) %}/docker-compose.yml{% endif %}"
   - "{% if not (project_type == 'reflex' and include_docker) %}/start.sh{% endif %}"
   # .dockerignore ships for any include_docker (its contents branch on project_type).

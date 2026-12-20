@@ -1,5 +1,5 @@
 {%- set docker_dirs = [] -%}
-{%- if project_type == 'reflex' and include_docker %}{% set docker_dirs = docker_dirs + ['/'] %}{% endif -%}
+{%- if include_docker %}{% set docker_dirs = docker_dirs + ['/'] %}{% endif -%}
 {%- if use_devcontainer %}{% set docker_dirs = docker_dirs + ['/.devcontainer'] %}{% endif -%}
 # Version updates wait out a cooldown, so a freshly compromised release has time to
 # be found and pulled first. Security updates ignore the cooldown.

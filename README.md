@@ -70,7 +70,7 @@ cd my-project && task init
 | `db_name` | `<project_name>-db` | asked for reflex, or Python with `include_db` |
 | `secret_prefix` | initials of `project_name` | reflex only. Starts every secret name, for example `pk-db-password`. Projects made before this question used `mn`: answer `mn` on `copier update` to keep their secrets. |
 | `use_devcontainer` | `true` | any project type. The DB service is added only when there is a database. |
-| `include_docker` | `true` for reflex | Dockerfile and compose for reflex, a docker task for Python. Ships a `.dockerignore`. |
+| `include_docker` | `true` for reflex | Dockerfile and docker tasks. Reflex also gets a compose file. Ships a `.dockerignore`. |
 | `devcontainer_docker` | `false` | asked with dev container and Docker. Mounts the host Docker daemon into the dev container. |
 | `include_terraform` | `false` | `terraform/` scaffold and the `dev:` / `prod:` deploy tasks |
 | `cloud_provider` | `azure` | asked with `include_terraform`. `azure` or `aws`. |
