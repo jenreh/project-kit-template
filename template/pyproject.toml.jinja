@@ -1,6 +1,6 @@
 [project]
 name = "{{ project_name }}"
-version = "1.0.0"
+version = "0.0.1"
 description = "{{ project_description }}"
 readme = "README.md"
 requires-python = ">={{ python_version }}"
@@ -16,42 +16,45 @@ classifiers = [
 
 dependencies = [
 {%- if project_type == 'reflex' %}
-    "appkit-user>=1.19.1",
-    "appkit-mantine>=1.19.1",
-    "psycopg[binary,pool]>=3.3.9",
-    "reflex>=0.11.0",
-    "sqlalchemy>=2.1.8",
+    # appkit-commons 2.0.0 does not work with appkit-user 1.24 (module public_path is gone).
+    "appkit-commons>=1.24.0,<2",
+    "appkit-user>=1.24.0",
+    "appkit-mantine>=1.24.0",
+    "psycopg[binary,pool]>=3.3.10",
+    "reflex>=0.12.1",
+    "sqlalchemy>=2.1.10",
     "alembic>=1.20.1",
 {%- else %}
-    "fastmcp>=4.2.0",
-    "typer>=0.29.1",
+    "fastmcp>=4.2.10",
+    "typer>=0.29.5",
     "rich>=15.0.0",
-    "pydantic>=2.14.3",
-    "pydantic-settings>=2.16.3",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
 {%- if include_db %}
-    "sqlalchemy>=2.1.8",
+    "sqlalchemy>=2.1.10",
     "alembic>=1.20.1",
-    "psycopg[binary,pool]>=3.3.9",
+    "psycopg[binary,pool]>=3.3.10",
 {%- else %}
     "aiosqlite>=0.22.1",
 {%- endif %}
 {%- endif %}
 {%- if include_graph %}
-    "runic-py>=0.7.0",
+    "runic-py>=0.8.0",
 {%- endif %}
 ]
 
 [dependency-groups]
 dev = [
-    "bump-my-version>=1.8.1",
+    "bump-my-version>=1.8.8",
+    "git-cliff>=2.14.2",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
     "pytest-cov>=7.1.0",
     "pytest-httpserver>=1.2.1",
-    "ruff>=0.17.5",
-    "ty>=0.0.104",
-    "types-PyYAML>=6.0.12.20261113",
+    "ruff>=0.17.8",
+    "ty>=1.5.0",
+    "types-PyYAML>=6.0.12.20261220",
 ]
 
 [project.scripts]
@@ -74,14 +77,20 @@ include = [
 
 [tool.bumpversion]
 commit = false
-current_version = "1.0.0"
+current_version = "0.0.1"
 tag = false
 allow-dirty = false
 
 [[tool.bumpversion.files]]
 filename = "pyproject.toml"
-search = 'version = "{current_version}"'
+search = '^version = "{current_version}"$'
 replace = 'version = "{new_version}"'
+regex = true
+
+[[tool.bumpversion.files]]
+filename = "pyproject.toml"
+search = 'current_version = "{current_version}"'
+replace = 'current_version = "{new_version}"'
 
 {% if project_type == 'python' -%}
 [[tool.bumpversion.files]]
@@ -231,6 +240,8 @@ exclude = [
     ".cache",
     ".claude",
     ".venv",
+    ".venv.*",
+    ".devcontainer",
     "alembic/versions",
     "build",
     "dist",
