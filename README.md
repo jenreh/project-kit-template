@@ -90,7 +90,7 @@ Run `task` in a generated project to list everything. You only get the namespace
 
 | Task | What it does |
 | --- | --- |
-| `task init` | install Python, sync dependencies, create `.env` with a `REFLEX_SECRET_KEY` (reflex), install pre-commit hooks |
+| `task init` | install Python, sync dependencies, create `.env` with a `REFLEX_SECRET_KEY` and a database encryption key (reflex), install pre-commit hooks |
 | `task test` / `lint` / `format` / `typecheck` | pytest with coverage, ruff and ty |
 | `task pre-commit` | run all hooks, including betterleaks, on every file |
 | `task audit` | check the locked dependencies for known vulnerabilities |

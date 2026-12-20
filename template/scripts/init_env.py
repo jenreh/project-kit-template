@@ -1,16 +1,20 @@
-"""Create .env and give it a REFLEX_SECRET_KEY. Run by `task init`.
+"""Create .env and fill in its generated values. Run by `task init`.
 
-A missing .env is copied from .env.default. The key is written once: a key that is
-already set is never replaced, so browser sessions survive restarts.
+A missing .env is copied from .env.default. A "<your home>" placeholder is replaced
+with the home directory of the current user. REFLEX_SECRET_KEY and the database
+encryption key are written once: a key that is already set is never replaced, so
+browser sessions survive restarts and encrypted columns stay readable.
 
 The script is only needed once, so it deletes itself after it succeeded.
 """
 
+import base64
 import re
 import secrets
 from pathlib import Path
 
 KEY = "REFLEX_SECRET_KEY"
+FERNET_PLACEHOLDER = "<your fernet encryption key here>"
 # A set value, as opposed to an empty one that is only followed by a comment.
 IS_SET = re.compile(rf"^[ \t]*(?:export[ \t]+)?{KEY}[ \t]*=[ \t]*[^ \t\r\n#]", re.M)
 # The placeholder line: empty, commented out or not.
@@ -29,17 +33,24 @@ def with_secret_key(text: str, key: str) -> str:
     return f"{text}{separator}{line}\n"
 
 
+def fernet_key() -> str:
+    """Return a key in the format of cryptography's Fernet.generate_key()."""
+    return base64.urlsafe_b64encode(secrets.token_bytes(32)).decode()
+
+
 def main() -> None:
     root = Path(__file__).resolve().parents[1]
     env, default = root / ".env", root / ".env.default"
     exists = env.exists()
     source = env if exists else default
     text = source.read_text(encoding="utf-8") if source.exists() else ""
-    updated = with_secret_key(text, secrets.token_urlsafe(48))
+    updated = text.replace("<your home>", Path.home().as_posix())
+    updated = updated.replace(FERNET_PLACEHOLDER, fernet_key())
+    updated = with_secret_key(updated, secrets.token_urlsafe(48))
     if not exists or updated != text:
         env.touch(mode=0o600)
         env.write_text(updated, encoding="utf-8")
-        print(f"{'Updated' if exists else 'Created'} .env with a new {KEY}")
+        print(f"{'Updated' if exists else 'Created'} .env")
     Path(__file__).unlink()
 
 
