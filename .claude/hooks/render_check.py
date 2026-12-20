@@ -67,7 +67,7 @@ VARIANTS: dict[str, dict[str, Any]] = {
         "include_docs": True,
         "include_graph": True,
         "coding_agents": ["claude", "copilot", "codex"],
-        "agent_plugins": ["jenreh", "superpowers", "mattpocock"],
+        "agent_plugins": ["jenreh", "mattpocock"],
     },
 }
 

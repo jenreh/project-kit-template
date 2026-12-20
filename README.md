@@ -38,7 +38,7 @@ cd my-project && task init
 `task init` installs the pinned Python version, syncs the dependencies and installs the pre-commit hooks. Scripts that are only needed once delete themselves after they succeeded: `scripts/init_env.py` after the first `task init` of a reflex project, and `scripts/github_publish.py` after the first push. In a later clone, create `.env` with `cp .env.default .env`. Then:
 
 | Project type | Next step |
-|---|---|
+| --- | --- |
 | `python` | `task test` |
 | `reflex` | `task init` creates `.env`. Set the `<secret_prefix>-db-*` values there, start Postgres and create the database, then `task db:upgrade`. Set `<secret_prefix>-admin-email` and `<secret_prefix>-admin-password` in `.env`, then `task admin:bootstrap && task run`. |
 
@@ -59,7 +59,7 @@ cd my-project && task init
 ## Template questions
 
 | Question | Default | Notes |
-|---|---|---|
+| --- | --- | --- |
 | `project_name` | | kebab-case distribution name |
 | `project_type` | `python` | `python` (CLI, library, service) or `reflex` (reflex.dev / AppKit web app) |
 | `package_name` | from `project_name` | Python only, snake_case. Reflex always uses `app/`. |
@@ -77,7 +77,7 @@ cd my-project && task init
 | `include_docs` | `true` for Python | `docs/` folder for plain Markdown |
 | `include_graph` | `false` | adds runic-py for graph schema migrations and an OGM for Cypher databases |
 | `coding_agents` | `[claude]` | multi-select: `claude`, `copilot`, `codex` |
-| `agent_plugins` | `[jenreh]` | multi-select, asked when an agent is chosen: [`jenreh`](https://github.com/jenreh/agent-skills), [`superpowers`](https://github.com/obra/superpowers), [`mattpocock`](https://github.com/mattpocock/skills) |
+| `agent_plugins` | `[jenreh, mattpocock]` | multi-select, asked when an agent is chosen: [`jenreh`](https://github.com/jenreh/agent-skills), [`mattpocock`](https://github.com/mattpocock/skills) |
 | `create_github_repo` | `false` | creates the GitHub repo, pushes and applies the GitHub baseline |
 | `github_visibility` | `private` | asked with `create_github_repo`. `private` or `public`. |
 
@@ -89,7 +89,7 @@ cd my-project && task init
 Run `task` in a generated project to list everything. You only get the namespaces for the features you chose.
 
 | Task | What it does |
-|---|---|
+| --- | --- |
 | `task init` | install Python, sync dependencies, create `.env` with a `REFLEX_SECRET_KEY` (reflex), install pre-commit hooks |
 | `task test` / `lint` / `format` / `typecheck` | pytest with coverage, ruff and ty |
 | `task pre-commit` | run all hooks, including betterleaks, on every file |
@@ -159,7 +159,7 @@ For a project generated without `create_github_repo`, commit and run `uv run pyt
 The jenreh plugins follow your answers:
 
 | Plugin | When |
-|---|---|
+| --- | --- |
 | `jenreh-core`, `jenreh-python`, `jenreh-tools` | always |
 | `jenreh-reflex`, `jenreh-design` | `project_type: reflex` |
 | `jenreh-terraform` | `include_terraform` |
@@ -214,7 +214,6 @@ projectkit() {
 The template itself lives in [`template/`](template/), and the questions and file selection live in [`copier.yml`](copier.yml).
 
 - **Skills** are not vendored into the template or into generated projects. They come from plugin marketplaces, which the agent CLIs keep up to date. To change the skill set, edit the upstream marketplace. To offer another marketplace, add a choice to `agent_plugins` in `copier.yml` and its entries to `template/.claude/settings.json.jinja`.
-- **superpowers** is installed from its Claude Code marketplace [`obra/superpowers-marketplace`](https://github.com/obra/superpowers-marketplace) (`superpowers@superpowers-marketplace`), as its upstream README recommends. The marketplace inside `obra/superpowers` itself is the dev channel.
 - **Tool versions** are pinned in the template: GitHub Actions by SHA in `.github/workflows/`, uv and bun by digest in `Dockerfile.jinja`, go-task, fzf, zoxide and starship by checksum and antidote by commit in `.devcontainer/Dockerfile.jinja`.
 
 > [!IMPORTANT]
