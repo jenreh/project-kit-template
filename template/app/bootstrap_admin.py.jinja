@@ -31,10 +31,10 @@ class BootstrapError(ValueError):
 def build_admin(email: str, password: str) -> UserEntity:
     """Validate the secrets and build the administrator entity."""
     if "@" not in email:
-        raise BootstrapError("mn-admin-email must be an email address")
+        raise BootstrapError("{{ secret_prefix }}-admin-email must be an email address")
     if not PASSWORD_REGEX.match(password):
         raise BootstrapError(
-            "mn-admin-password must have at least 12 characters with upper case, "
+            "{{ secret_prefix }}-admin-password must have at least 12 characters with upper case, "
             "lower case, a digit and a special character"
         )
     admin = UserEntity(
@@ -61,12 +61,12 @@ async def bootstrap_admin() -> bool:
             return False
 
         try:
-            email = get_secret("mn-admin-email")
-            password = get_secret("mn-admin-password")
+            email = get_secret("{{ secret_prefix }}-admin-email")
+            password = get_secret("{{ secret_prefix }}-admin-password")
         except SecretNotFoundError:
             logger.warning(
-                "No active administrator exists. Set mn-admin-email and "
-                "mn-admin-password and run this command again"
+                "No active administrator exists. Set {{ secret_prefix }}-admin-email and "
+                "{{ secret_prefix }}-admin-password and run this command again"
             )
             return False
 

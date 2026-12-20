@@ -84,6 +84,20 @@ db_name:
     db_name can only contain letters, digits, hyphens and underscores
     {% endif %}
 
+secret_prefix:
+  type: str
+  help: >-
+    Short app name that starts every secret name (e.g. pk gives pk-db-password).
+    Projects generated before this question used mn.
+  default: >-
+    {% set words = project_name.split('-') | select | list %}{{
+    (words | map('first') | join)[:10] if words | length > 1 else project_name[:3] }}
+  when: "{{ project_type == 'reflex' }}"
+  validator: >-
+    {% if not (secret_prefix | regex_search('^[a-z][a-z0-9]{0,9}$')) %}
+    secret_prefix must be 1 to 10 lower case letters or digits and start with a letter
+    {% endif %}
+
 use_devcontainer:
   type: bool
   help: Include the .devcontainer/ setup (works for any project type)
@@ -199,6 +213,7 @@ _exclude:
   - "{% if project_type != 'reflex' %}/assets{% endif %}"
   - "{% if project_type != 'reflex' %}/components{% endif %}"
   - "{% if project_type != 'reflex' %}/.env.default{% endif %}"
+  - "{% if project_type != 'reflex' %}/scripts/init_env.py{% endif %}"
   # github workflows: docker-publish ↔ include_docker; pypi-publish ↔ python libs
   - "{% if not include_docker %}/.github/workflows/04_build_and_publish_docker_image.yml{% endif %}"
   - "{% if project_type != 'python' %}/.github/workflows/05_publish_to_pypi.yml{% endif %}"
@@ -219,6 +234,7 @@ _exclude:
   - "{% if not include_docker %}/.dockerignore{% endif %}"
   # devcontainer (available for any project type)
   - "{% if not use_devcontainer %}/.devcontainer{% endif %}"
+  - "{% if not (project_type == 'reflex' or include_db) %}/.devcontainer/initdb{% endif %}"
   # terraform — taskfiles/Taskfile.terraform.yaml always ships and is switched on via
   # the includes block in Taskfile.dist.yml. terraform/deploy.py is rendered for the
   # chosen cloud_provider, so only the terraform/ scaffold itself is gated.
@@ -240,7 +256,7 @@ _message_after_copy: |
   {% else %}
   Publish later (creates the repo, pushes, and applies the rulesets and security
   settings):
-    git add -A && git commit -m "Initial commit from kit-template"
+    git add -A && git commit -m "chore: initial commit from kit-template"
     uv run python scripts/github_publish.py {{ github_owner }}/{{ project_name }} private
   {% endif %}
   Next:
@@ -248,9 +264,9 @@ _message_after_copy: |
     task init
     {% if project_type == 'reflex' -%}
     # reflex needs Postgres + secrets first:
-    #   cp .env.default .env  (set mn-db-* ; DB name: {{ db_name }})
+    #   edit .env, created by task init (set {{ secret_prefix }}-db-* ; DB name: {{ db_name }})
     #   start Postgres, create the DB, then: task db:upgrade
-    # there are no default accounts. Set mn-admin-email + mn-admin-password in .env, then:
+    # there are no default accounts. Set {{ secret_prefix }}-admin-email + {{ secret_prefix }}-admin-password in .env, then:
     #   task admin:bootstrap && task run
     {%- else -%}
     task test
@@ -277,10 +293,11 @@ _tasks:
   - ["git", "-c", "init.defaultBranch=main", "init", "-q"]
   - ["uv", "sync"]
   # github_publish.py pushes the local history, so it needs a commit.
+  # Publishing happens once: github_publish.py deletes itself, so never on update.
   - command: ["git", "add", "-A"]
-    when: "{{ create_github_repo }}"
-  - command: ["git", "commit", "-q", "-m", "Initial commit from kit-template"]
-    when: "{{ create_github_repo }}"
+    when: "{{ create_github_repo and _copier_operation == 'copy' }}"
+  - command: ["git", "commit", "-q", "-m", "chore: initial commit from kit-template"]
+    when: "{{ create_github_repo and _copier_operation == 'copy' }}"
   # Optional: create the GitHub repo, push, then apply branch protection, the
   # BRANCHING.md rulesets (.github/rulesets/) and security / Advanced Security.
   # On failure the script prints how to finish; `|| echo` (valid in sh and cmd.exe)
@@ -289,4 +306,4 @@ _tasks:
       uv run --no-sync python scripts/github_publish.py
       {{ github_owner }}/{{ project_name }} {{ github_visibility }}
       || echo GitHub publishing did not finish, see the message above.
-    when: "{{ create_github_repo }}"
+    when: "{{ create_github_repo and _copier_operation == 'copy' }}"

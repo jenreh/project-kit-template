@@ -32,7 +32,7 @@ matchesAny(attributes["path"], [
 
 # Discard findings whose value is known not to be a secret. Each pattern is anchored to the
 # whole value, so a real secret that merely contains one of these strings is still reported.
-#   - `secret:mn-db-password` names an entry in the secret provider and holds no value.
+#   - `secret:db-password` names an entry in the secret provider and holds no value.
 #   - `<your database password here>` is a placeholder from .env.default.
 filter = '''
 matchesAny(finding["secret"], [

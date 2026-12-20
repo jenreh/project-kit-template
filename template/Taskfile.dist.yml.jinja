@@ -104,18 +104,17 @@ tasks:
       - uv python install {{.PYTHON_VERSION}}
       - echo "📦 Syncing dependencies..."
       - task: sync
+{%- endraw %}
+{%- if project_type == 'reflex' %}
+      # Creates .env and REFLEX_SECRET_KEY. The script deletes itself afterwards.
+      - if [ -f scripts/init_env.py ]; then uv run python scripts/init_env.py; fi
+{%- endif %}
+{%- raw %}
       - git rev-parse --git-dir >/dev/null 2>&1 || git init -b main
       # Hooks stay on the reviewed SHAs in .pre-commit-config.yaml; Dependabot updates them.
       - echo "🔒 Installing pre-commit hooks..."
       - uv run pre-commit install --install-hooks
 {%- endraw %}
-{%- if coding_agents %}
-      - task: agents:plugins
-
-  agents:plugins:
-    desc: Install the agent plugins from .claude/settings.json ({{ coding_agents | join(', ') }})
-    cmd: uv run --no-sync python scripts/install_agent_plugins.py
-{%- endif %}
 {%- raw %}
 
   sync:

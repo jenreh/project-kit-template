@@ -2,7 +2,8 @@
 """Publishes this project to a new GitHub repository and applies the GitHub baseline.
 
   1. gh repo create <owner/repo> --source . --push   (creates the repo and pushes HEAD)
-  2. scripts/github_harden.py: rulesets with the security checks required,
+  2. removes this script, which is only needed once, and pushes that commit
+  3. scripts/github_harden.py: rulesets with the security checks required,
      branch protection, security and Advanced Security
 
 Copier runs it when you answer create_github_repo: yes. Run it yourself to publish
@@ -68,6 +69,30 @@ def check_ready() -> str:
     return git("branch", "--show-current").stdout.strip()
 
 
+def remove_self() -> None:
+    """Delete this script from the project and the new repository.
+
+    Runs before the rulesets exist, so the direct push is still allowed. The commit
+    skips the hooks, which may refuse commits on the default branch.
+    """
+    script = Path(__file__).resolve().relative_to(PROJECT_DIR).as_posix()
+    message = "chore: remove the one-time publish script"
+    steps = (
+        ("rm", "-q", script),
+        ("commit", "-q", "--no-verify", "-m", message, "--", script),
+        ("push", "-q", "origin", "HEAD"),
+    )
+    for step in steps:
+        result = git(*step)
+        if result.returncode != 0:
+            print(
+                f"Warning: could not remove {script} (git {step[0]} failed): "
+                f"{result.stderr.strip()}",
+                file=sys.stderr,
+            )
+            return
+
+
 def main() -> int:
     args = parse_args()
     publish = f"python scripts/github_publish.py {args.repo} {args.visibility}"
@@ -87,6 +112,8 @@ def main() -> int:
     except PublishError as err:
         print(f"Error: {err}", file=sys.stderr)
         return 1
+
+    remove_self()
 
     harden = [sys.executable, str(HARDEN), args.repo]
     if subprocess.run(harden, cwd=PROJECT_DIR, check=False).returncode != 0:
