@@ -8,9 +8,10 @@
 	"workspaceFolder": "/workspaces/{{ project_name }}",
 	"containerEnv": {
 		"WORKSPACE": "/workspaces/{{ project_name }}",
-		"UV_PROJECT_ENVIRONMENT": ".venv",
-		"VIRTUAL_ENV": "/workspaces/{{ project_name }}/.venv",
-		// The uv cache volume and the workspace are different filesystems
+		// Keep the virtualenv in the dev-state volume: faster than the bind-mounted project
+		"UV_PROJECT_ENVIRONMENT": "/home/vscode/.persist/.venv",
+		"VIRTUAL_ENV": "/home/vscode/.persist/.venv",
+		// The uv cache and the dev-state volume are different filesystems
 		"UV_LINK_MODE": "copy"
 {%- if 'claude' in coding_agents %},
 		// Keep .claude.json inside the persisted ~/.claude volume
@@ -20,8 +21,8 @@
 	"customizations": {
 		"vscode": {
 			"settings": {
-				"python.defaultInterpreterPath": "/workspaces/{{ project_name }}/.venv/bin/python",
-				// zsh-autoswitch-virtualenv activates .venv; the extension would
+				"python.defaultInterpreterPath": "/home/vscode/.persist/.venv/bin/python",
+				// zsh-autoswitch-virtualenv activates this .venv; the extension would
 				// also offer a host venv such as .venv.mac
 				"python-envs.terminal.autoActivationType": "off",
 				"python.envFile": "${workspaceFolder}/.env",
@@ -78,7 +79,7 @@
 		}
 	},
 	"features": {
-		"ghcr.io/devcontainers/features/common-utils:2.7.1": {
+		"ghcr.io/devcontainers/features/common-utils:2.7.2": {
 			"configureZshAsDefaultShell": true,
 			"installOhMyZsh": false,
 			"installOhMyZshConfig": false,
@@ -93,7 +94,8 @@
 		"ghcr.io/devcontainers/features/copilot-cli:1.1.4": {},
 {%- endif %}
 {%- if devcontainer_docker %}
-		"ghcr.io/devcontainers/features/docker-outside-of-docker:1.10.2": {},
+		// Debian trixie has no Moby packages, so use Docker CE
+		"ghcr.io/devcontainers/features/docker-outside-of-docker:1.11.0": { "moby": false },
 {%- endif %}
 {%- if include_terraform %}
 {%- if cloud_provider == 'azure' %}
@@ -101,13 +103,13 @@
 {%- elif cloud_provider == 'aws' %}
 		"ghcr.io/devcontainers/features/aws-cli:1.2.0": {},
 {%- endif %}
-		"ghcr.io/devcontainers/features/terraform:1.5.0": {
+		"ghcr.io/devcontainers/features/terraform:1.5.1": {
 			"installTerraformDocs": "true",
 			"installTFsec": "true"
 		},
 {%- endif %}
 		"ghcr.io/devcontainers/features/node:2.1.2": {
-			"version": "24"
+			"version": "26"
 		}
 	},
 	"postCreateCommand": {

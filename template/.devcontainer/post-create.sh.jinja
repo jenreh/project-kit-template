@@ -13,6 +13,8 @@ done
 
 # The volume only copies the image's folders when it is new; recreate any missing ones
 mkdir -p "$HOME"/.persist/{cache,uv{% for agent in coding_agents %},{{ agent }}{% endfor %}}
+# The shared cache volumes keep the owner they were created with
+sudo chown vscode:vscode /cache/uv /cache/npm
 
 echo "Setting up zsh"
 cp "$WORKSPACE"/.devcontainer/.zsh_plugins.txt "$HOME"/.zsh_plugins.txt
@@ -24,7 +26,7 @@ zsh_pid=$!
 
 # Codex CLI (npm comes from the node feature); already there after a restart.
 # Pinned like every other tool; bump the version here to update it.
-command -v codex >/dev/null || npm install --global --no-fund --no-audit @openai/codex@0.169.0
+command -v codex >/dev/null || npm install --global --no-fund --no-audit @openai/codex@0.179.0
 {%- endif %}
 
 # Installs Python, syncs deps, builds the pre-commit envs{% if coding_agents %} and installs the agent plugins{% endif %}
