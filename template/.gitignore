@@ -136,6 +136,7 @@ local.settings.json
 # ─── Docs ─────────────────────────────────────────────────────────────────────
 /site
 docs/_build/
+.pypress/
 
 # ─── Terraform / infra (generated) ───────────────────────────────────────────
 *.tfplan

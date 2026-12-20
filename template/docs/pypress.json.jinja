@@ -1,0 +1,20 @@
+{
+  "title": "{{ project_name }}",
+  "description": "{{ project_description }}",
+  "styles": ["custom.css"],
+  "themeConfig": {
+    "nav": [
+      { "text": "Guide", "link": "/getting-started", "activeMatch": "^/getting-started" }
+    ],
+    "sidebar": [
+      {
+        "text": "Start",
+        "items": [{ "text": "Get started", "link": "/getting-started" }]
+      }
+    ],
+    "socialLinks": [
+      { "icon": "github", "link": "https://github.com/{{ github_owner }}/{{ project_name }}" }
+    ],
+    "footer": { "message": "Released under the MIT License." }
+  }
+}

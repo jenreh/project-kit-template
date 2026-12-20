@@ -53,7 +53,7 @@ cd my-project && task init
 - **GitHub baseline as code**: rulesets in `.github/rulesets/` and a hardening script that turns on branch protection, secret scanning with push protection, Dependabot and AI Scan, plus a CodeQL workflow.
 - **Dev container**: zsh, starship, fzf, zoxide, go-task and uv, with a volume that keeps caches, Python and agent logins across rebuilds.
 - **Coding agents**: Claude Code, GitHub Copilot and OpenAI Codex, each with its CLI, VS Code extension and plugin marketplaces set up for you.
-- **Optional extras**: SQL database with Alembic, Docker, Terraform for Azure or AWS, a `docs/` folder and GraphDB support with runic-py.
+- **Optional extras**: SQL database with Alembic, Docker, Terraform for Azure or AWS, a `docs/` site with pypress and GraphDB support with runic-py.
 - **Cross-platform**: host scripts are standard-library Python and the Taskfiles avoid Unix-only tools, so they work on Linux, macOS and Windows.
 
 ## Template questions
@@ -74,7 +74,7 @@ cd my-project && task init
 | `devcontainer_docker` | `false` | asked with dev container and Docker. Mounts the host Docker daemon into the dev container. |
 | `include_terraform` | `false` | `terraform/` scaffold and the `dev:` / `prod:` deploy tasks |
 | `cloud_provider` | `azure` | asked with `include_terraform`. `azure` or `aws`. |
-| `include_docs` | `true` for Python | `docs/` folder for plain Markdown |
+| `include_docs` | `true` for Python | `docs/` folder with a [pypress](https://github.com/jenreh/pypress) site, `task docs:serve` and `task docs:build` |
 | `include_graph` | `false` | adds runic-py for graph schema migrations and an OGM for Cypher databases |
 | `coding_agents` | `[claude]` | multi-select: `claude`, `copilot`, `codex` |
 | `agent_plugins` | `[jenreh, mattpocock]` | multi-select, asked when an agent is chosen: [`jenreh`](https://github.com/jenreh/agent-skills), [`mattpocock`](https://github.com/mattpocock/skills) |

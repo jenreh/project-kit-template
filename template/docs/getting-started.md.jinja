@@ -1,0 +1,38 @@
+# Get started
+
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/), [Task](https://taskfile.dev/installation/) and Git.
+
+## Install
+
+```bash
+task init
+```
+{% if project_type == 'reflex' %}
+## Run the app
+
+The app needs Postgres and a `.env` file. `task init` creates the file. Set the database and admin values in it, create the database, and then run:
+
+```bash
+task db:upgrade
+task admin:bootstrap
+task run
+```
+{% endif %}
+## Check your changes
+
+```bash
+task test
+task lint
+```
+
+## Write documentation
+
+Every Markdown file in `docs/` is a page. Preview the site while you write:
+
+```bash
+task docs:serve
+```
+
+Add each new page to the sidebar in `docs/pypress.json`. Otherwise it does not show up in the navigation.
+
+`task docs:build` writes a static website to `site/`.

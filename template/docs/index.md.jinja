@@ -1,5 +1,30 @@
-# {{ project_name }}
-
-{{ project_description }}
-
-Project documentation lives in this folder as plain Markdown.
+---
+layout: home
+hero:
+  name: "{{ project_name }}"
+  text: "{{ 'A reflex.dev web app' if project_type == 'reflex' else 'A Python project' }}"
+  tagline: "{{ project_description }}"
+  actions:
+    - theme: brand
+      text: Get started
+      link: /getting-started
+    - theme: alt
+      text: View on GitHub
+      link: https://github.com/{{ github_owner }}/{{ project_name }}
+features:
+  - icon: "lucide:rocket"
+    title: Set up
+    details: One command installs Python, the dependencies and the Git hooks.
+    link: /getting-started
+    linkText: Install the project
+  - icon: "lucide:circle-check"
+    title: Quality checks
+    details: Tests with coverage, formatting with ruff and type checks with ty.
+    link: /getting-started#check-your-changes
+    linkText: Run the checks
+  - icon: "lucide:book-open"
+    title: Documentation
+    details: Plain Markdown in the docs folder, shown as a website by pypress.
+    link: /getting-started#write-documentation
+    linkText: Add a page
+---

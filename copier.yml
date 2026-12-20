@@ -133,7 +133,7 @@ cloud_provider:
 
 include_docs:
   type: bool
-  help: Include a docs/ folder for plain Markdown documentation
+  help: Include a docs/ folder with a pypress documentation site
   default: "{{ project_type == 'python' }}"
 
 include_graph:
