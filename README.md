@@ -11,7 +11,7 @@
 
 One updatable Copier template for Python services, libraries and reflex.dev / AppKit web apps.
 
-[Quick start](#quick-start) • [Features](#features) • [Questions](#template-questions) • [Tasks](#everyday-tasks) • [Updating](#updating-a-project) • [How it works](#how-it-works)
+[At a glance](#at-a-glance) • [Quick start](#quick-start) • [Features](#features) • [Questions](#template-questions) • [Tasks](#everyday-tasks) • [Updating](#updating-a-project) • [How it works](#how-it-works)
 
 </div>
 
@@ -47,13 +47,15 @@ cd my-project && task init
 
 ## Features
 
+![What goes into your project: a feature matrix that compares the python and reflex project types](docs/images/whats-inside.svg)
+
 - **Two project types, one template**: Python package or reflex.dev / AppKit web app, with a shared base and a reflex layer on top.
 - **Quality tooling ready to run**: ruff, [ty](https://github.com/astral-sh/ty), pytest with coverage, pre-commit, betterleaks secret scanning and a dependency audit, all behind `task` commands.
 - **CI and security checks**: GitHub Actions for lint and test, secret scanning, dependency audit and static analysis, plus optional Docker image and PyPI publishing. Actions are pinned by SHA and Dependabot keeps them current.
 - **GitHub baseline as code**: rulesets in `.github/rulesets/` and a hardening script that turns on branch protection, secret scanning with push protection, Dependabot and AI Scan, plus a CodeQL workflow.
 - **Dev container**: zsh, starship, fzf, zoxide, go-task and uv, with a volume that keeps caches, Python and agent logins across rebuilds.
 - **Coding agents**: Claude Code, GitHub Copilot and OpenAI Codex, each with its CLI, VS Code extension and plugin marketplaces set up for you.
-- **Optional extras**: SQL database with Alembic, Docker, Terraform for Azure or AWS, a `docs/` folder and GraphDB support with runic-py.
+- **Optional extras**: SQL database with Alembic, Docker, Terraform for Azure or AWS, a `docs/` site with pypress and GraphDB support with runic-py.
 - **Cross-platform**: host scripts are standard-library Python and the Taskfiles avoid Unix-only tools, so they work on Linux, macOS and Windows.
 
 ## Template questions
@@ -64,17 +66,18 @@ cd my-project && task init
 | `project_type` | `python` | `python` (CLI, library, service) or `reflex` (reflex.dev / AppKit web app) |
 | `package_name` | from `project_name` | Python only, snake_case. Reflex always uses `app/`. |
 | `project_description` | auto | one line |
-| `author_name`, `github_owner` | jenreh | |
+| `author_name` | Jens Rehpöhler | |
+| `github_owner` | `jenreh` | GitHub user or organization |
 | `python_version` | `3.14` | `3.14` or `3.15`. Sets `requires-python` and the ruff target. |
 | `include_db` | `false` | Python only. Adds SQL dependencies and Alembic with a plain `env.py`. Reflex always has the DB layer. |
 | `db_name` | `<project_name>-db` | asked for reflex, or Python with `include_db` |
 | `secret_prefix` | initials of `project_name` | reflex only. Starts every secret name, for example `pk-db-password`. Projects made before this question used `mn`: answer `mn` on `copier update` to keep their secrets. |
 | `use_devcontainer` | `true` | any project type. The DB service is added only when there is a database. |
-| `include_docker` | `true` for reflex | Dockerfile and compose for reflex, a docker task for Python. Ships a `.dockerignore`. |
+| `include_docker` | `true` for reflex | Dockerfile and docker tasks. Reflex also gets a compose file. Ships a `.dockerignore`. |
 | `devcontainer_docker` | `false` | asked with dev container and Docker. Mounts the host Docker daemon into the dev container. |
 | `include_terraform` | `false` | `terraform/` scaffold and the `dev:` / `prod:` deploy tasks |
 | `cloud_provider` | `azure` | asked with `include_terraform`. `azure` or `aws`. |
-| `include_docs` | `true` for Python | `docs/` folder for plain Markdown |
+| `include_docs` | `true` for Python | `docs/` folder with a [pypress](https://github.com/jenreh/pypress) site, `task docs:serve` and `task docs:build` |
 | `include_graph` | `false` | adds runic-py for graph schema migrations and an OGM for Cypher databases |
 | `coding_agents` | `[claude]` | multi-select: `claude`, `copilot`, `codex` |
 | `agent_plugins` | `[jenreh, mattpocock]` | multi-select, asked when an agent is chosen: [`jenreh`](https://github.com/jenreh/agent-skills), [`mattpocock`](https://github.com/mattpocock/skills) |
@@ -90,7 +93,7 @@ Run `task` in a generated project to list everything. You only get the namespace
 
 | Task | What it does |
 | --- | --- |
-| `task init` | install Python, sync dependencies, create `.env` with a `REFLEX_SECRET_KEY` (reflex), install pre-commit hooks |
+| `task init` | install Python, sync dependencies, create `.env` with a `REFLEX_SECRET_KEY` and a database encryption key (reflex), install pre-commit hooks |
 | `task test` / `lint` / `format` / `typecheck` | pytest with coverage, ruff and ty |
 | `task pre-commit` | run all hooks, including betterleaks, on every file |
 | `task audit` | check the locked dependencies for known vulnerabilities |
@@ -189,7 +192,7 @@ The container uses zsh with antidote (Zephyr and `jenreh/zsh-utils`) and starshi
 
 ## Security
 
-Generated projects are secure by default and ship a `SECURITY.md` with a deployment checklist. Reflex projects have **no default accounts**: `task admin:bootstrap` creates the first administrator from `mn-admin-email` and `mn-admin-password`. Updating an older project with `copier update` adds a migration that deactivates the old shared `admin` account if its password was never changed.
+Generated projects are secure by default and ship a `SECURITY.md` with a deployment checklist. Reflex projects have **no default accounts**: `task admin:bootstrap` creates the first administrator from `<secret_prefix>-admin-email` and `<secret_prefix>-admin-password`. Updating an older project with `copier update` adds a migration that deactivates the old shared `admin` account if its password was never changed.
 
 ## Shell helper
 
@@ -215,6 +218,7 @@ The template itself lives in [`template/`](template/), and the questions and fil
 
 - **Skills** are not vendored into the template or into generated projects. They come from plugin marketplaces, which the agent CLIs keep up to date. To change the skill set, edit the upstream marketplace. To offer another marketplace, add a choice to `agent_plugins` in `copier.yml` and its entries to `template/.claude/settings.json.jinja`.
 - **Tool versions** are pinned in the template: GitHub Actions by SHA in `.github/workflows/`, uv and bun by digest in `Dockerfile.jinja`, go-task, fzf, zoxide and starship by checksum and antidote by commit in `.devcontainer/Dockerfile.jinja`.
+- **Infographics** in [`docs/images/`](docs/images/) are hand-maintained SVG files. Update them when you add a question, a feature or an everyday task.
 
 > [!IMPORTANT]
 > Dependabot only updates these pins in generated projects. Refresh them here whenever you update the template.

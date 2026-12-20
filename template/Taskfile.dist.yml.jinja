@@ -41,6 +41,11 @@ includes:
   #   vars:
   #     IMAGE_NAME: "{% raw %}{{.PROJECT}}{% endraw %}-image"
 {%- endif %}
+{% if include_docs %}
+  docs: ./taskfiles/Taskfile.docs.yml
+{%- else %}
+  # docs: ./taskfiles/Taskfile.docs.yml
+{%- endif %}
 {% if include_terraform %}
   dev:
     taskfile: ./taskfiles/Taskfile.terraform.yaml
@@ -106,7 +111,7 @@ tasks:
       - task: sync
 {%- endraw %}
 {%- if project_type == 'reflex' %}
-      # Creates .env and REFLEX_SECRET_KEY. The script deletes itself afterwards.
+      # Creates .env with REFLEX_SECRET_KEY and the database encryption key. The script deletes itself afterwards.
       - if [ -f scripts/init_env.py ]; then uv run python scripts/init_env.py; fi
 {%- endif %}
 {%- raw %}

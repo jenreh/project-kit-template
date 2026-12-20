@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="24 0 712 747" width="830" height="871" role="img" aria-labelledby="title desc">
+  <title id="title">What goes into your project</title>
+  <desc id="desc">Feature matrix for the python and reflex project types, showing what is always included, optional or not available.</desc>
+  <style>
+    .bg { fill: #ffffff; } .tint { fill: #818b98; fill-opacity: .09; } .navy { fill: #1a2340; } .gold { fill: #b08d48; }
+    .rule { stroke: #1a2340; } .hair { stroke: #d1d9e0; } .flow { fill: none; stroke: #1a2340; stroke-width: 1.4; }
+    .loop { fill: none; stroke: #b08d48; stroke-width: 2.2; } .ring { fill: none; stroke: #1a2340; stroke-width: 1.5; }
+    text { font-family: Helvetica, "Helvetica Neue", Arial, sans-serif; font-size: 12.5px; fill: #1f2328; }
+    .head { font-size: 20px; font-weight: 600; fill: #1f2328; }
+    .deck { font-size: 13px; fill: #59636e; }
+    .strong { font-weight: 600; fill: #1f2328; }
+    .step { font-size: 14px; font-weight: 600; fill: #1f2328; }
+    .group { font-size: 11px; font-weight: 700; letter-spacing: 1.4px; fill: #866a2e; }
+    .small { font-size: 11px; fill: #59636e; }
+    .num { font-size: 13px; font-weight: 700; fill: #ffffff; }
+    .accent { font-weight: 700; fill: #866a2e; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #14171f; } .navy { fill: #c3cade; } .gold { fill: #d0ae69; }
+      .rule { stroke: #c3cade; } .hair { stroke: #3d444d; } .flow, .ring { stroke: #c3cade; } .loop { stroke: #d0ae69; }
+      text, .deck { fill: #f0f6fc; } .head, .strong, .step { fill: #f0f6fc; } .small { fill: #9198a1; }
+      .deck { fill: #9198a1; }
+      .group, .accent { fill: #d9b978; } .num { fill: #14171f; }
+    }
+  </style>
+  <text x="24" y="24" class="head">What goes into your project</text>
+  <text x="24" y="46" class="deck">The two project types compared, feature by feature.</text>
+  <line class="hair" x1="24" y1="64" x2="736" y2="64" stroke-width="1"/>
+  <rect class="tint" x="518" y="96" width="96" height="571"/>
+  <text x="566" y="116" class="step" text-anchor="middle">python</text>
+  <text x="678" y="116" class="step" text-anchor="middle">reflex</text>
+  <text x="566" y="132" class="small" text-anchor="middle">CLI, library</text>
+  <text x="678" y="132" class="small" text-anchor="middle">web app</text>
+  <text x="24" y="164" class="group">ALWAYS INCLUDED</text>
+  <line class="rule" x1="24" y1="172" x2="736" y2="172" stroke-width="1"/>
+  <text x="24" y="192" class="strong">Toolchain</text>
+  <text x="166" y="192">uv, go-task, Python 3.14 or 3.15</text>
+  <circle class="navy" cx="566" cy="188" r="6.5"/>
+  <circle class="navy" cx="678" cy="188" r="6.5"/>
+  <line class="hair" x1="24" y1="203" x2="736" y2="203" stroke-width="1"/>
+  <text x="24" y="222" class="strong">Quality</text>
+  <text x="166" y="222">ruff, ty, pytest, pre-commit</text>
+  <circle class="navy" cx="566" cy="218" r="6.5"/>
+  <circle class="navy" cx="678" cy="218" r="6.5"/>
+  <line class="hair" x1="24" y1="233" x2="736" y2="233" stroke-width="1"/>
+  <text x="24" y="252" class="strong">Security</text>
+  <text x="166" y="252">betterleaks, dependency audit, CodeQL</text>
+  <circle class="navy" cx="566" cy="248" r="6.5"/>
+  <circle class="navy" cx="678" cy="248" r="6.5"/>
+  <line class="hair" x1="24" y1="263" x2="736" y2="263" stroke-width="1"/>
+  <text x="24" y="282" class="strong">Automation</text>
+  <text x="166" y="282">GitHub Actions, Dependabot, rulesets</text>
+  <circle class="navy" cx="566" cy="278" r="6.5"/>
+  <circle class="navy" cx="678" cy="278" r="6.5"/>
+  <line class="hair" x1="24" y1="293" x2="736" y2="293" stroke-width="1"/>
+  <text x="24" y="319" class="group">TIED TO THE PROJECT TYPE</text>
+  <line class="rule" x1="24" y1="327" x2="736" y2="327" stroke-width="1"/>
+  <text x="24" y="347" class="strong">Python package</text>
+  <text x="166" y="347">smoke test, publishing to PyPI</text>
+  <circle class="navy" cx="566" cy="343" r="6.5"/>
+  <text x="678" y="347" class="small" text-anchor="middle">–</text>
+  <line class="hair" x1="24" y1="358" x2="736" y2="358" stroke-width="1"/>
+  <text x="24" y="377" class="strong">Web app</text>
+  <text x="166" y="377">reflex.dev with AppKit, login, admin bootstrap</text>
+  <text x="566" y="377" class="small" text-anchor="middle">–</text>
+  <circle class="navy" cx="678" cy="373" r="6.5"/>
+  <line class="hair" x1="24" y1="388" x2="736" y2="388" stroke-width="1"/>
+  <text x="24" y="414" class="group">YOUR CHOICE</text>
+  <line class="rule" x1="24" y1="422" x2="736" y2="422" stroke-width="1"/>
+  <text x="24" y="442" class="strong">Database</text>
+  <text x="166" y="442">SQLAlchemy, Alembic, Postgres driver</text>
+  <circle class="ring" cx="566" cy="438" r="6.5"/>
+  <circle class="navy" cx="678" cy="438" r="6.5"/>
+  <line class="hair" x1="24" y1="453" x2="736" y2="453" stroke-width="1"/>
+  <text x="24" y="472" class="strong">Docker</text>
+  <text x="166" y="472">Dockerfile, tasks, image publishing</text>
+  <circle class="ring" cx="566" cy="468" r="6.5"/>
+  <circle class="ring" cx="678" cy="468" r="6.5"/>
+  <circle class="gold" cx="678" cy="468" r="3.5"/>
+  <line class="hair" x1="24" y1="483" x2="736" y2="483" stroke-width="1"/>
+  <text x="24" y="502" class="strong">Terraform</text>
+  <text x="166" y="502">Azure or AWS</text>
+  <circle class="ring" cx="566" cy="498" r="6.5"/>
+  <circle class="ring" cx="678" cy="498" r="6.5"/>
+  <line class="hair" x1="24" y1="513" x2="736" y2="513" stroke-width="1"/>
+  <text x="24" y="532" class="strong">Docs site</text>
+  <text x="166" y="532">pypress</text>
+  <circle class="ring" cx="566" cy="528" r="6.5"/>
+  <circle class="gold" cx="566" cy="528" r="3.5"/>
+  <circle class="ring" cx="678" cy="528" r="6.5"/>
+  <line class="hair" x1="24" y1="543" x2="736" y2="543" stroke-width="1"/>
+  <text x="24" y="562" class="strong">GraphDB</text>
+  <text x="166" y="562">runic-py migrations and OGM</text>
+  <circle class="ring" cx="566" cy="558" r="6.5"/>
+  <circle class="ring" cx="678" cy="558" r="6.5"/>
+  <line class="hair" x1="24" y1="573" x2="736" y2="573" stroke-width="1"/>
+  <text x="24" y="592" class="strong">Dev container</text>
+  <text x="166" y="592">zsh, starship, fzf, persistent caches</text>
+  <circle class="ring" cx="566" cy="588" r="6.5"/>
+  <circle class="gold" cx="566" cy="588" r="3.5"/>
+  <circle class="ring" cx="678" cy="588" r="6.5"/>
+  <circle class="gold" cx="678" cy="588" r="3.5"/>
+  <line class="hair" x1="24" y1="603" x2="736" y2="603" stroke-width="1"/>
+  <text x="24" y="622" class="strong">Coding agents</text>
+  <text x="166" y="622">Claude Code (default), Copilot, Codex</text>
+  <circle class="ring" cx="566" cy="618" r="6.5"/>
+  <circle class="gold" cx="566" cy="618" r="3.5"/>
+  <circle class="ring" cx="678" cy="618" r="6.5"/>
+  <circle class="gold" cx="678" cy="618" r="3.5"/>
+  <line class="hair" x1="24" y1="633" x2="736" y2="633" stroke-width="1"/>
+  <text x="24" y="652" class="strong">GitHub repository</text>
+  <text x="166" y="652">created, pushed and hardened</text>
+  <circle class="ring" cx="566" cy="648" r="6.5"/>
+  <circle class="ring" cx="678" cy="648" r="6.5"/>
+  <line class="hair" x1="24" y1="663" x2="736" y2="663" stroke-width="1"/>
+  <circle class="navy" cx="31" cy="685" r="6.5"/>
+  <text x="45" y="689" class="small">always included</text>
+  <circle class="ring" cx="170" cy="685" r="6.5"/>
+  <circle class="gold" cx="170" cy="685" r="3.5"/>
+  <text x="184" y="689" class="small">optional, on by default</text>
+  <circle class="ring" cx="360" cy="685" r="6.5"/>
+  <text x="374" y="689" class="small">optional, off by default</text>
+  <text x="548" y="689" class="small" text-anchor="middle">–</text>
+  <text x="562" y="689" class="small">not available</text>
+  <line class="hair" x1="24" y1="715" x2="736" y2="715" stroke-width="1"/>
+  <text x="24" y="734" class="small">Source: copier.yml of project-kit-template</text>
+  <text x="736" y="734" class="small strong" text-anchor="end">ProjectKit</text>
+</svg>

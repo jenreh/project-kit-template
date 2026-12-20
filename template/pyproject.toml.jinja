@@ -48,6 +48,9 @@ dev = [
     "bump-my-version>=1.8.8",
     "git-cliff>=2.14.2",
     "pre-commit>=4.7.0",
+{%- if include_docs %}
+    "pypress-toolkit>=1.0.2",
+{%- endif %}
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
     "pytest-cov>=7.1.0",

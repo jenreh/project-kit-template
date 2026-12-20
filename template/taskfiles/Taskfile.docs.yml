@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+
+version: "3"
+
+silent: true
+
+tasks:
+  serve:
+    desc: Preview the documentation in docs/ with live reload
+    cmd: uv run pypress docs
+
+  build:
+    desc: Build the documentation as a static website in site/
+    cmd: uv run pypress docs --build site

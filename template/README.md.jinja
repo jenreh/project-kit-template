@@ -32,7 +32,18 @@ task init
 
 This installs the required Python version, syncs dependencies, and installs the pre-commit hooks.
 
-## Commits and releases
+{% if include_docs %}## Documentation
+
+The documentation is plain Markdown in `docs/`, shown as a website by
+[pypress](https://github.com/jenreh/pypress). `docs/pypress.json` sets the
+navigation and `docs/custom.css` the styling.
+
+```bash
+task docs:serve   # preview with live reload
+task docs:build   # static website in site/
+```
+
+{% endif %}## Commits and releases
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org):
 `<type>(<scope>): <summary>`. Mark a breaking change with `!` and add a
