@@ -143,7 +143,7 @@ include_graph:
 
 coding_agents:
   type: str
-  help: Which coding agents do you use? (CLI + VS Code extension in the dev container, plugin install via `task agents:plugins`)
+  help: Which coding agents do you use? (CLI + VS Code extension in the dev container, plugin marketplaces in .claude/settings.json)
   multiselect: true
   choices:
     Claude Code: claude
@@ -153,7 +153,7 @@ coding_agents:
 
 agent_plugins:
   type: str
-  help: Which plugin marketplaces should the agents install? (listed in .claude/settings.json)
+  help: Which plugin marketplaces should the agents use? (listed in .claude/settings.json)
   multiselect: true
   choices:
     "jenreh/agent-skills (Python, Reflex, design, Terraform, GraphDB skills)": jenreh
@@ -241,8 +241,6 @@ _exclude:
   - "{% if not include_terraform %}/terraform{% endif %}"
   # docs site
   - "{% if not include_docs %}/docs{% endif %}"
-  # coding agents: the plugin installer only ships when an agent was chosen
-  - "{% if not coding_agents %}/scripts/install_agent_plugins.py*{% endif %}"
 
 # ─── Post-generation ──────────────────────────────────────────────────────────
 
@@ -275,8 +273,8 @@ _message_after_copy: |
   Agents: {{ coding_agents | join(', ') }}.
   {%- if agent_plugins %}
   .claude/settings.json lists the plugin marketplaces ({{ agent_plugins | join(', ') }}).
-  `task init` (and every dev container attach) runs `task agents:plugins`, which
-  installs them into each chosen agent CLI found on PATH.
+  Claude Code offers to install them when you trust the folder, and VS Code Copilot
+  reads the same file. Install them by hand in Codex and Copilot CLI.
   {%- endif %}
   Project-specific skills go in .agents/skills (.claude/skills links to it).
   {% endif %}

@@ -29,7 +29,7 @@ zsh_pid=$!
 command -v codex >/dev/null || npm install --global --no-fund --no-audit @openai/codex@0.179.0
 {%- endif %}
 
-# Installs Python, syncs deps, builds the pre-commit envs{% if coding_agents %} and installs the agent plugins{% endif %}
+# Installs Python, syncs deps, builds the pre-commit envs
 echo "Initializing project"
 task init
 

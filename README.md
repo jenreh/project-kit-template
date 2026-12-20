@@ -35,7 +35,7 @@ copier copy --trust gh:jenreh/project-kit-template my-project
 cd my-project && task init
 ```
 
-`task init` installs the pinned Python version, syncs the dependencies, installs the pre-commit hooks and, when you chose a coding agent, installs the agent plugins. Scripts that are only needed once delete themselves after they succeeded: `scripts/init_env.py` after the first `task init` of a reflex project, and `scripts/github_publish.py` after the first push. In a later clone, create `.env` with `cp .env.default .env`. Then:
+`task init` installs the pinned Python version, syncs the dependencies and installs the pre-commit hooks. Scripts that are only needed once delete themselves after they succeeded: `scripts/init_env.py` after the first `task init` of a reflex project, and `scripts/github_publish.py` after the first push. In a later clone, create `.env` with `cp .env.default .env`. Then:
 
 | Project type | Next step |
 |---|---|
@@ -90,14 +90,13 @@ Run `task` in a generated project to list everything. You only get the namespace
 
 | Task | What it does |
 |---|---|
-| `task init` | install Python, sync dependencies, create `.env` with a `REFLEX_SECRET_KEY` (reflex), install pre-commit hooks and agent plugins |
+| `task init` | install Python, sync dependencies, create `.env` with a `REFLEX_SECRET_KEY` (reflex), install pre-commit hooks |
 | `task test` / `lint` / `format` / `typecheck` | pytest with coverage, ruff and ty |
 | `task pre-commit` | run all hooks, including betterleaks, on every file |
 | `task audit` | check the locked dependencies for known vulnerabilities |
 | `task upgrade` | upgrade dependencies within the `pyproject.toml` ranges, then sync and audit |
 | `task release:suggest` | show the next version and the release notes, from the commits |
 | `task release:build -- [major\|minor\|patch]` | bump the version, push and create a GitHub release with those notes; without an argument it suggests the version |
-| `task agents:plugins` | install the plugins from `.claude/settings.json` into the agent CLIs |
 | `task run` / `run:debug` / `run:prod` | start the reflex app (reflex) |
 | `task admin:bootstrap` | create the first administrator (reflex) |
 | `task db:upgrade` / `db:revision` / `db:downgrade` | Alembic migrations (reflex, or Python with `include_db`) |
@@ -155,7 +154,7 @@ For a project generated without `create_github_repo`, commit and run `uv run pyt
 <details>
 <summary><b>Coding agents and plugins</b></summary>
 
-`.claude/settings.json` is the single list of plugin marketplaces (`extraKnownMarketplaces`) and plugins (`enabledPlugins`). Claude Code offers them when you trust the folder, and VS Code Copilot reads the same file (`chat.plugins.enabled`). `scripts/install_agent_plugins.py` installs them into each chosen agent CLI. `task init` and every dev container attach run it.
+`.claude/settings.json` is the single list of plugin marketplaces (`extraKnownMarketplaces`) and plugins (`enabledPlugins`). Claude Code offers them when you trust the folder, and VS Code Copilot reads the same file (`chat.plugins.enabled`). The template does not install plugins into Codex or Copilot CLI. Use their `plugin` commands for that.
 
 The jenreh plugins follow your answers:
 
