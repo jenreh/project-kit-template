@@ -94,7 +94,8 @@ Run `task` in a generated project to list everything. You only get the namespace
 | Task | What it does |
 | --- | --- |
 | `task init` | install Python, sync dependencies, create `.env` with a `REFLEX_SECRET_KEY` and a database encryption key (reflex), install pre-commit hooks |
-| `task test` / `lint` / `format` / `typecheck` | pytest with coverage, ruff and ty |
+| `task test` / `lint` / `format` / `typecheck` | pytest with coverage, ruff and ty, for the whole project including `components/*` |
+| `task <component>:test` / `<component>:lint` / ... | the same for one component, after you add an include for it (see [How it works](#how-it-works)) |
 | `task pre-commit` | run all hooks, including betterleaks, on every file |
 | `task audit` | check the locked dependencies for known vulnerabilities |
 | `task upgrade` | upgrade dependencies within the `pyproject.toml` ranges, then sync and audit |
@@ -128,6 +129,17 @@ Features are wired in two ways:
 
 - **Files** are left out with Copier's templated `_exclude`. Each pattern renders to an empty string, which matches nothing, when its feature is on. The Python package lives in a conditional directory name that disappears for reflex, and reflex's `app/` is excluded for Python.
 - **Task namespaces** are switched on in the `includes` block of `Taskfile.dist.yml`. Copier writes active includes for the features you chose and leaves the others commented out, so you can turn one on later by uncommenting it.
+
+`Taskfile.dist.yml` only includes other files. The tasks live in `taskfiles/`. To use the same tasks for another target, include the file again under a new name and set its variables. Nothing is copied. The `dev:` and `prod:` tasks share the Terraform file this way, and a component gets its own test and lint tasks like this:
+
+```yaml
+  my-component:
+    taskfile: ./taskfiles/Taskfile.qa.yml
+    vars:
+      COMPONENT_DIR: components/my-component
+```
+
+Then `task my-component:test` checks only this component. `task test` always covers the whole project, with or without such an include. Every folder in `components/` is a member of the uv workspace, so it needs a `pyproject.toml`.
 
 `Taskfile*.yml` files are not rendered with Jinja, because go-task's `{{.VAR}}` syntax would collide. `PROJECT` is read from `pyproject.toml` at run time.
 

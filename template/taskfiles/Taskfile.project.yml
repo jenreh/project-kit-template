@@ -1,0 +1,99 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+
+version: "3"
+
+silent: true
+
+vars:
+  # Derived from the wheel package declared in pyproject.toml, so it always
+  # matches the real package name (no template substitution needed here).
+  # Shell built-ins only (no awk/grep/sed), so it also runs on Windows, where
+  # Task's shell has just a small set of core utils.
+  # Task merges the vars of included files, so the other taskfiles can use it too.
+  PROJECT:
+    sh: |
+      while IFS= read -r line; do
+        case "$line" in
+          'packages = ['*) p="${line#*\"}"; printf '%s' "${p%%\"*}"; break ;;
+        esac
+      done < pyproject.toml
+
+tasks:
+  default:
+    desc: Show available commands
+    cmd: task --list
+
+  # ----------------------------------------------------------------------------
+  # Project Initialization and Dependency Management
+  # ----------------------------------------------------------------------------
+
+  init:
+    desc: Initialize project (install python, sync deps, install pre-commit hooks)
+    vars:
+      # The version Copier pinned in .python-version. Trailing junk such as a
+      # Windows "\r" is cut off, so only digits and dots are kept. read also
+      # fails on a file without a final newline, so only an empty v is an error.
+      PYTHON_VERSION:
+        sh: |
+          IFS= read -r v < .python-version || [ -n "$v" ]
+          printf '%s' "${v%%[!0-9.]*}"
+    cmds:
+      - echo "🐍 Installing Python {{.PYTHON_VERSION}}..."
+      - uv python install {{.PYTHON_VERSION}}
+      - echo "📦 Syncing dependencies..."
+      - task: sync
+      # Only reflex projects have this script. It creates .env with REFLEX_SECRET_KEY and
+      # the database encryption key, and deletes itself afterwards.
+      - if [ -f scripts/init_env.py ]; then uv run python scripts/init_env.py; fi
+      - git rev-parse --git-dir >/dev/null 2>&1 || git init -b main
+      # Hooks stay on the reviewed SHAs in .pre-commit-config.yaml; Dependabot updates them.
+      - echo "🔒 Installing pre-commit hooks..."
+      - uv run pre-commit install --install-hooks
+
+  sync:
+    desc: Install all dependencies (including the dev group and all components) with uv
+    aliases: [install]
+    cmd: uv sync --all-packages
+
+  upgrade:
+    desc: Upgrade all dependencies to the latest versions pyproject.toml allows, then sync and audit
+    cmds:
+      - echo "⬆️  Upgrading uv.lock..."
+      - uv lock --upgrade
+      # Components share the uv.lock above, unless they are left out of the uv workspace.
+      - |
+        for f in components/*/uv.lock; do
+          [ -f "$f" ] || continue
+          echo "⬆️  Upgrading $f..."
+          uv lock --upgrade --project "${f%/*}"
+        done
+      - echo "📦 Syncing dependencies..."
+      - task: sync
+      - echo "🔍 Auditing the upgraded dependencies..."
+      - task: audit
+      - echo "✅ Done. Review the uv.lock diff, then run task lint and task test."
+
+  audit:
+    desc: Check the locked dependencies for known vulnerabilities
+    cmds:
+      - uv audit --frozen
+      - |
+        for f in components/*/uv.lock; do
+          [ -f "$f" ] || continue
+          echo "Auditing $f"
+          uv audit --frozen --project "${f%/*}"
+        done
+
+  pre-commit:
+    desc: Run all pre-commit hooks (incl. betterleaks) on every file
+    cmd: uv run pre-commit run --all-files
+
+  clean:
+    desc: Clean cache and build artifacts
+    ignore_error: true
+    cmds:
+      - rm -rf __pycache__/ .cache/ .state/ .web/ dist/ build/ coverage.xml .coverage
+      # Plain -type/-name only: Task's built-in find on Windows has no -exec or -delete.
+      # A read loop (not xargs) keeps paths with spaces intact.
+      - find . -type d -name "__pycache__" | while IFS= read -r d; do rm -rf "$d"; done
+      - find . -type f -name "*.pyc" | while IFS= read -r f; do rm -f "$f"; done

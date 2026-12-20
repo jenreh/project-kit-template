@@ -16,7 +16,7 @@ This repo is a Copier template, not a project. It generates Python projects and 
 
 ## Rules that are easy to break
 
-- **Every question is a feature switch.** Leaving a feature off must remove its files, dependencies and task namespace. When you add a question, wire it into `_exclude`, `pyproject.toml.jinja`, `Taskfile.dist.yml.jinja` and the README question table. Exception: every `taskfiles/*.yml` always ships. A feature switches its taskfile on or off through a commented or uncommented `includes:` entry in `Taskfile.dist.yml.jinja`.
+- **Every question is a feature switch.** Leaving a feature off must remove its files, dependencies and task namespace. When you add a question, wire it into `_exclude`, `pyproject.toml.jinja`, `Taskfile.dist.yml.jinja` and the README question table. Exception: every `taskfiles/*.yml` always ships. A feature switches its taskfile on or off through a commented or uncommented `includes:` entry in `Taskfile.dist.yml.jinja`. That file only includes others, so put tasks and variables in `taskfiles/`. Give a taskfile variables and include it twice instead of copying tasks.
 - **`_exclude` patterns are root anchored** (start with `/`) and render to `""` when the feature is on. Copier's default excludes are listed again at the top because `_exclude` replaces them.
 - **The Python package dir** is a conditional dir name: `{% if project_type == 'python' %}{{ package_name }}{% endif %}`. It disappears for reflex, so it is not in `_exclude`.
 - **go-task syntax collides with Jinja.** Plain `Taskfile*.yml` files are not `.jinja`. In the ones that are (`Taskfile.dist.yml.jinja`, `taskfiles/Taskfile.terraform.yaml.jinja`) and in workflow `.jinja` files, wrap `{{.VAR}}` and `${{ }}` in `{% raw %}...{% endraw %}`.

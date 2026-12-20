@@ -78,6 +78,10 @@ include = [
     "pyproject.toml",
 ]
 
+# Every folder in components/ is a package that shares this uv.lock.
+[tool.uv.workspace]
+members = ["components/*"]
+
 [tool.bumpversion]
 commit = false
 current_version = "0.0.1"
@@ -230,8 +234,11 @@ known-local-folder = ["{% if project_type == 'reflex' %}app{% else %}{{ package_
 
 [tool.pytest.ini_options]
 cache_dir = ".cache/pytest"
-testpaths = ["tests"]
+testpaths = ["tests", "components/*/tests"]
 asyncio_mode = "auto"
+# Test files in different components may have the same name.
+addopts = ["--import-mode=importlib"]
+pythonpath = ["."]
 
 # Type checking with `ty` (Astral). Run via `task typecheck` (uv run ty check).
 [tool.ty.environment]
@@ -258,8 +265,13 @@ import-not-found = "warn"
 [tool.coverage.run]
 branch = true
 data_file = ".cache/coverage/.coverage"
-source = ["{% if project_type == 'reflex' %}app{% else %}{{ package_name }}{% endif %}"]
+{%- if project_type == 'reflex' %}
+source = ["app", "components"]
+omit = ["components/*/tests/*", "components/*/.venv*/*"]
+{%- else %}
+source = ["{{ package_name }}"]
 omit = []
+{%- endif %}
 
 [tool.coverage.report]
 exclude_lines = ["if TYPE_CHECKING:", "if __name__ == .__main__.:", "pragma: no cover"]

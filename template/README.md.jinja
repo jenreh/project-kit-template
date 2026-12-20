@@ -32,6 +32,39 @@ task init
 
 This installs the required Python version, syncs dependencies, and installs the pre-commit hooks.
 
+## Tasks
+
+Run `task` to list all commands. `Taskfile.dist.yml` only includes the files in
+`taskfiles/`, where the tasks live. `task test` and `task lint` check the whole project,
+including the packages in `components/`.
+
+Some taskfiles can be included more than once, each time under another name and with
+other variables. This way a second component, image or environment needs no copied tasks:
+
+| File in `taskfiles/` | Set for each include | Use it for |
+| --- | --- | --- |
+| `Taskfile.qa.yml` | `COMPONENT_DIR`: a folder with `src/` and `tests/` | test, lint, format and type check one component |
+| `Taskfile.docker.yml` | `IMAGE_NAME`, and `dir`: the folder with the `Dockerfile` | build and run another image |
+| `Taskfile.terraform.yaml` | `ENVIRONMENT` and `TF_DIR` | deploy another environment, with the values from `<ENVIRONMENT>.auto.tfvars` in `TF_DIR` |
+
+`Taskfile.dist.yml` has a commented example for each of them. Two of them look like this:
+
+```yaml
+  my-component:
+    taskfile: ./taskfiles/Taskfile.qa.yml
+    vars:
+      COMPONENT_DIR: components/my-component
+  api:
+    taskfile: ./taskfiles/Taskfile.docker.yml
+    dir: ./services/api
+    vars:
+      IMAGE_NAME: api-image
+```
+
+Then `task my-component:test` tests only this component, and `task api:build` builds the
+image from `services/api/Dockerfile`. Include the other taskfiles only once. They have no
+variables for a second target.
+
 {% if include_docs %}## Documentation
 
 The documentation is plain Markdown in `docs/`, shown as a website by

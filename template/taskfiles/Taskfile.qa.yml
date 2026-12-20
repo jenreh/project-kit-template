@@ -1,16 +1,24 @@
 # yaml-language-server: $schema=https://taskfile.dev/schema.json
 
+# Tests, linting and type checking. Without COMPONENT_DIR the tasks cover the whole
+# project. Include this file again with COMPONENT_DIR set to run them for one component
+# (see Taskfile.dist.yml).
+
 version: "3"
 
 silent: true
 
 vars:
-  RUNNER: uv run
+  # All components are installed, so their tests can import them.
+  RUNNER: uv run --all-packages
   # App package plus every component source dir (components/*/src).
   SRC_DIRS:
     sh: |
+      if [ -n "{{.COMPONENT_DIR}}" ]; then printf '%s' "{{.COMPONENT_DIR}}/src"; exit; fi
       printf '%s' "{{.PROJECT}}"
       for d in components/*/src; do if [ -d "$d" ]; then printf ' %s' "$d"; fi; done
+  # The whole project takes its test and source dirs from pyproject.toml.
+  TEST_ARGS: "{{if .COMPONENT_DIR}}{{.COMPONENT_DIR}} --cov={{.COMPONENT_DIR}}/src{{else}}--cov{{end}}"
 
 tasks:
   # ----------------------------------------------------------------------------
@@ -19,7 +27,7 @@ tasks:
 
   test:
     desc: Run pytest with coverage
-    cmd: "{{.RUNNER}} pytest --cov"
+    cmd: "{{.RUNNER}} pytest {{.TEST_ARGS}}"
 
   lint:
     desc: Run linting with ruff and type checking with ty
@@ -36,18 +44,3 @@ tasks:
   typecheck:
     desc: Run ty type checking
     cmd: "{{.RUNNER}} ty check {{.SRC_DIRS}}"
-
-  pre-commit:
-    desc: Run all pre-commit hooks (incl. betterleaks) on every file
-    cmd: "{{.RUNNER}} pre-commit run --all-files"
-
-  audit:
-    desc: Check the locked dependencies for known vulnerabilities
-    cmds:
-      - uv audit --frozen
-      - |
-        for f in components/*/pyproject.toml; do
-          [ -f "$f" ] || continue
-          echo "Auditing $f"
-          uv audit --frozen --project "${f%/*}"
-        done
