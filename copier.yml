@@ -157,9 +157,8 @@ agent_plugins:
   multiselect: true
   choices:
     "jenreh/agent-skills (Python, Reflex, design, Terraform, GraphDB skills)": jenreh
-    "obra/superpowers (brainstorm, plan, TDD and debugging workflows)": superpowers
     "mattpocock/skills (TDD, domain modeling, code review, prototyping)": mattpocock
-  default: [jenreh]
+  default: [jenreh, mattpocock]
   when: "{{ coding_agents | length > 0 }}"
 
 create_github_repo:

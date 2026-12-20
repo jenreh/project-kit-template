@@ -14,10 +14,6 @@
 {%-     set enabled = enabled + ['jenreh-graphdb@jenreh'] %}
 {%-   endif %}
 {%- endif %}
-{%- if 'superpowers' in plugins %}
-{%-   set marketplaces = marketplaces + [('superpowers-marketplace', 'obra/superpowers-marketplace')] %}
-{%-   set enabled = enabled + ['superpowers@superpowers-marketplace'] %}
-{%- endif %}
 {%- if 'mattpocock' in plugins %}
 {%-   set marketplaces = marketplaces + [('mattpocock', 'mattpocock/skills')] %}
 {%-   set enabled = enabled + ['mattpocock-skills@mattpocock'] %}

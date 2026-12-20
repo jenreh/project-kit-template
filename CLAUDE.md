@@ -6,7 +6,6 @@ This repo is a Copier template, not a project. It generates Python projects and 
 
 - `copier.yml`: the questions, `_exclude` (file selection), `_message_after_copy` and `_tasks`.
 - `template/`: everything that ends up in a generated project (`_subdirectory: template`).
-- `.agents/agent-skills/`: an old vendored copy of the skills (this repo's `.claude/skills` links to it). Generated projects get skills from plugin marketplaces instead; do not add new skills here or to `template/`.
 - `template/AGENTS.md.jinja`: the agent instructions of generated projects. `template/CLAUDE.md` is a symlink to `AGENTS.md`, and `_preserve_symlinks: true` keeps it (and `.claude/skills -> ../.agents/skills`) a symlink. Edit the `.jinja` file; never replace a symlink with a copy.
 
 ## How a change becomes visible
