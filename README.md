@@ -11,7 +11,7 @@
 
 One updatable Copier template for Python services, libraries and reflex.dev / AppKit web apps.
 
-[Quick start](#quick-start) • [Features](#features) • [Questions](#template-questions) • [Tasks](#everyday-tasks) • [Updating](#updating-a-project) • [How it works](#how-it-works)
+[At a glance](#at-a-glance) • [Quick start](#quick-start) • [Features](#features) • [Questions](#template-questions) • [Tasks](#everyday-tasks) • [Updating](#updating-a-project) • [How it works](#how-it-works)
 
 </div>
 
@@ -47,6 +47,8 @@ cd my-project && task init
 
 ## Features
 
+![What goes into your project: a feature matrix that compares the python and reflex project types](docs/images/whats-inside.svg)
+
 - **Two project types, one template**: Python package or reflex.dev / AppKit web app, with a shared base and a reflex layer on top.
 - **Quality tooling ready to run**: ruff, [ty](https://github.com/astral-sh/ty), pytest with coverage, pre-commit, betterleaks secret scanning and a dependency audit, all behind `task` commands.
 - **CI and security checks**: GitHub Actions for lint and test, secret scanning, dependency audit and static analysis, plus optional Docker image and PyPI publishing. Actions are pinned by SHA and Dependabot keeps them current.
@@ -64,7 +66,8 @@ cd my-project && task init
 | `project_type` | `python` | `python` (CLI, library, service) or `reflex` (reflex.dev / AppKit web app) |
 | `package_name` | from `project_name` | Python only, snake_case. Reflex always uses `app/`. |
 | `project_description` | auto | one line |
-| `author_name`, `github_owner` | jenreh | |
+| `author_name` | Jens Rehpöhler | |
+| `github_owner` | `jenreh` | GitHub user or organization |
 | `python_version` | `3.14` | `3.14` or `3.15`. Sets `requires-python` and the ruff target. |
 | `include_db` | `false` | Python only. Adds SQL dependencies and Alembic with a plain `env.py`. Reflex always has the DB layer. |
 | `db_name` | `<project_name>-db` | asked for reflex, or Python with `include_db` |
@@ -189,7 +192,7 @@ The container uses zsh with antidote (Zephyr and `jenreh/zsh-utils`) and starshi
 
 ## Security
 
-Generated projects are secure by default and ship a `SECURITY.md` with a deployment checklist. Reflex projects have **no default accounts**: `task admin:bootstrap` creates the first administrator from `mn-admin-email` and `mn-admin-password`. Updating an older project with `copier update` adds a migration that deactivates the old shared `admin` account if its password was never changed.
+Generated projects are secure by default and ship a `SECURITY.md` with a deployment checklist. Reflex projects have **no default accounts**: `task admin:bootstrap` creates the first administrator from `<secret_prefix>-admin-email` and `<secret_prefix>-admin-password`. Updating an older project with `copier update` adds a migration that deactivates the old shared `admin` account if its password was never changed.
 
 ## Shell helper
 
@@ -215,6 +218,7 @@ The template itself lives in [`template/`](template/), and the questions and fil
 
 - **Skills** are not vendored into the template or into generated projects. They come from plugin marketplaces, which the agent CLIs keep up to date. To change the skill set, edit the upstream marketplace. To offer another marketplace, add a choice to `agent_plugins` in `copier.yml` and its entries to `template/.claude/settings.json.jinja`.
 - **Tool versions** are pinned in the template: GitHub Actions by SHA in `.github/workflows/`, uv and bun by digest in `Dockerfile.jinja`, go-task, fzf, zoxide and starship by checksum and antidote by commit in `.devcontainer/Dockerfile.jinja`.
+- **Infographics** in [`docs/images/`](docs/images/) are hand-maintained SVG files. Update them when you add a question, a feature or an everyday task.
 
 > [!IMPORTANT]
 > Dependabot only updates these pins in generated projects. Refresh them here whenever you update the template.
