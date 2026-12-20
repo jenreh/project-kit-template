@@ -8,7 +8,7 @@
   [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE.md)
   [![Python](https://img.shields.io/badge/python-{{ python_version }}%2B-orange)](https://www.python.org)
 {%- if project_type == 'reflex' %}
-  [![Reflex](https://img.shields.io/badge/reflex-0.10.1-purple)](https://reflex.dev)
+  [![Reflex](https://img.shields.io/badge/reflex-0.12.1-purple)](https://reflex.dev)
 {%- endif %}
 
   [Getting Started](#project-initialization) • [Branching](#branching)
@@ -31,6 +31,31 @@ task init
 ```
 
 This installs the required Python version, syncs dependencies, and installs the pre-commit hooks.
+
+## Commits and releases
+
+Commits follow [Conventional Commits](https://www.conventionalcommits.org):
+`<type>(<scope>): <summary>`. Mark a breaking change with `!` and add a
+`BREAKING CHANGE: <what breaks>` footer. A `commit-msg` hook and the CI job
+`Conventional Commits` check this.
+
+```sh
+task release:suggest   # next version and release notes
+task release:build     # suggests the version and asks
+task release:build -- minor
+```
+
+`release:build` bumps the version, commits, pushes and creates the GitHub release
+`v<version>` with notes from the commits. The first release uses the version in
+`pyproject.toml`. After it, `fix` raises the patch version, `feat` the minor version
+and a breaking change the major version (the minor version before 1.0.0).
+`cliff.toml` holds these rules.
+{%- if project_type == 'python' %}
+
+A published release starts the workflow `05_publish_to_pypi.yml`. Before the first
+one, add the `pypi` environment on GitHub and a
+[trusted publisher](https://docs.pypi.org/trusted-publishers/) on PyPI.
+{%- endif %}
 
 ## Security
 

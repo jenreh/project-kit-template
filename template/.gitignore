@@ -79,6 +79,7 @@ tests/mcp_test.py
 .env_*
 # Must come after the .env patterns above, or it is ignored again.
 !.env.default
+!.env.default.jinja
 *.bak
 *.kv-env.*
 *.log

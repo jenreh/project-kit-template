@@ -18,7 +18,7 @@ this repository, or contact the maintainers directly.
 {%- endif %}
 {%- if project_type == 'reflex' %}
 - No default accounts exist. `task admin:bootstrap` creates the first administrator
-  from `mn-admin-email` and `mn-admin-password`, and that password must be changed at
+  from `{{ secret_prefix }}-admin-email` and `{{ secret_prefix }}-admin-password`, and that password must be changed at
   first login.
 - Routes are default-deny (`public_routes`). A session is checked for websocket events
   and page loads, and failed logins are throttled.
@@ -29,14 +29,14 @@ this repository, or contact the maintainers directly.
 
 ## Before you deploy
 {% if project_type == 'reflex' %}
-- [ ] Run with `PROFILES=prod`, and set `mn-server-endpoint` to your public `https://` URL.
-- [ ] Generate a new `mn-db-encryption-key` for every environment. Keep it safe, because
+- [ ] Run with `PROFILES=prod`, and set `{{ secret_prefix }}-server-endpoint` to your public `https://` URL.
+- [ ] Generate a new `{{ secret_prefix }}-db-encryption-key` for every environment. Keep it safe, because
       encrypted columns cannot be read without it.
 - [ ] Terminate TLS in a reverse proxy, and do not expose the app port directly.
 - [ ] Set `FORWARDED_ALLOW_IPS` to the proxy addresses, and `reflex.trusted_proxy_hops`
       to the number of proxies. Otherwise all users share one login throttle.
 - [ ] Use `ssl_mode: verify-full` for the database once the server CA is available.
-- [ ] Run `task admin:bootstrap` once, then remove `mn-admin-password` from the
+- [ ] Run `task admin:bootstrap` once, then remove `{{ secret_prefix }}-admin-password` from the
       environment.
 - [ ] Consider a full `Content-Security-Policy` at the proxy. The app only sets
       `frame-ancestors`, because Reflex pages need inline scripts.
@@ -44,8 +44,8 @@ this repository, or contact the maintainers directly.
 - [ ] Keep production secrets in a secret manager, not in files on the host.
 - [ ] Run the service as an unprivileged user.
 {%- endif %}
-- [ ] Check the GitHub baseline: `scripts/github_publish.py` (or `python scripts/github_harden.py`
-      for an existing repo) sets up branch protection with the `02 Security checks` jobs
+- [ ] Check the GitHub baseline: `python scripts/github_harden.py`
+      (publishing the project runs it) sets up branch protection with the `02 Security checks` jobs
       required, Dependabot, secret scanning with push protection, a CodeQL merge gate,
       AI Scan and private vulnerability reporting. Its output lists what your plan does
       not support, and the settings to turn on by hand (malware alerts, automatic

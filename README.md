@@ -35,12 +35,12 @@ copier copy --trust gh:jenreh/project-kit-template my-project
 cd my-project && task init
 ```
 
-`task init` installs the pinned Python version, syncs the dependencies, installs the pre-commit hooks and, when you chose a coding agent, installs the agent plugins. Then:
+`task init` installs the pinned Python version, syncs the dependencies, installs the pre-commit hooks and, when you chose a coding agent, installs the agent plugins. Scripts that are only needed once delete themselves after they succeeded: `scripts/init_env.py` after the first `task init` of a reflex project, and `scripts/github_publish.py` after the first push. In a later clone, create `.env` with `cp .env.default .env`. Then:
 
 | Project type | Next step |
 |---|---|
 | `python` | `task test` |
-| `reflex` | `cp .env.default .env`, set the `mn-db-*` values, start Postgres and create the database, then `task db:upgrade`. Set `mn-admin-email` and `mn-admin-password` in `.env`, then `task admin:bootstrap && task run`. |
+| `reflex` | `task init` creates `.env`. Set the `<secret_prefix>-db-*` values there, start Postgres and create the database, then `task db:upgrade`. Set `<secret_prefix>-admin-email` and `<secret_prefix>-admin-password` in `.env`, then `task admin:bootstrap && task run`. |
 
 > [!WARNING]
 > `--trust` is required because the template runs commands after generation (`git init`, `uv sync` and, with `create_github_repo`, `scripts/github_publish.py`). It runs code from the template on your machine, so only use it with a template you trust. Add `--vcs-ref <tag>` to pin a template version.
@@ -68,6 +68,7 @@ cd my-project && task init
 | `python_version` | `3.14` | `3.14` or `3.15`. Sets `requires-python` and the ruff target. |
 | `include_db` | `false` | Python only. Adds SQL dependencies and Alembic with a plain `env.py`. Reflex always has the DB layer. |
 | `db_name` | `<project_name>-db` | asked for reflex, or Python with `include_db` |
+| `secret_prefix` | initials of `project_name` | reflex only. Starts every secret name, for example `pk-db-password`. Projects made before this question used `mn`: answer `mn` on `copier update` to keep their secrets. |
 | `use_devcontainer` | `true` | any project type. The DB service is added only when there is a database. |
 | `include_docker` | `true` for reflex | Dockerfile and compose for reflex, a docker task for Python. Ships a `.dockerignore`. |
 | `devcontainer_docker` | `false` | asked with dev container and Docker. Mounts the host Docker daemon into the dev container. |
@@ -89,12 +90,13 @@ Run `task` in a generated project to list everything. You only get the namespace
 
 | Task | What it does |
 |---|---|
-| `task init` | install Python, sync dependencies, install pre-commit hooks and agent plugins |
+| `task init` | install Python, sync dependencies, create `.env` with a `REFLEX_SECRET_KEY` (reflex), install pre-commit hooks and agent plugins |
 | `task test` / `lint` / `format` / `typecheck` | pytest with coverage, ruff and ty |
 | `task pre-commit` | run all hooks, including betterleaks, on every file |
 | `task audit` | check the locked dependencies for known vulnerabilities |
 | `task upgrade` | upgrade dependencies within the `pyproject.toml` ranges, then sync and audit |
-| `task release:build -- [major\|minor\|patch]` | bump the version, push and create a GitHub release |
+| `task release:suggest` | show the next version and the release notes, from the commits |
+| `task release:build -- [major\|minor\|patch]` | bump the version, push and create a GitHub release with those notes; without an argument it suggests the version |
 | `task agents:plugins` | install the plugins from `.claude/settings.json` into the agent CLIs |
 | `task run` / `run:debug` / `run:prod` | start the reflex app (reflex) |
 | `task admin:bootstrap` | create the first administrator (reflex) |
@@ -143,7 +145,7 @@ Repository settings are not files, so no template can copy them. The project kee
 
 CodeQL runs from `.github/workflows/03_codeql.yml` (advanced setup), so the script turns GitHub's CodeQL default setup off. AI Scan uses AI credits on every pull request. GitHub has no API for malware alerts, automatic dependency submission and scan for AI applications; the script ends with a link to the settings page where you turn them on.
 
-For a project generated without `create_github_repo`, commit and run `uv run python scripts/github_publish.py owner/repo private` later. Run `python scripts/github_harden.py` again after you change a ruleset; it updates everything in place.
+For a project generated without `create_github_repo`, commit and run `uv run python scripts/github_publish.py owner/repo private` later. `github_publish.py` is only needed once, so it deletes itself after the first push. Run `python scripts/github_harden.py` again after you change a ruleset; it updates everything in place.
 
 > [!NOTE]
 > Public repositories get all of this for free. Private repositories need a paid plan for rulesets, and GitHub Secret Protection and Code Security for secret and code scanning. The script skips what is missing and prints what it turned on.
@@ -171,7 +173,7 @@ Skills that only matter for one project go in `.agents/skills/`. Codex and Copil
 <details>
 <summary><b>Dev container</b></summary>
 
-The container uses zsh with antidote (Zephyr and `jenreh/zsh-utils`) and starship. fzf, zoxide, go-task and uv are pinned in `.devcontainer/Dockerfile`. A `<project>-dev-state` volume mounted at `~/.persist` keeps the uv, pre-commit and antidote caches, the uv-managed Python and the agent logins and plugins (`~/.claude`, `~/.copilot`, `~/.codex`) across rebuilds.
+The container uses zsh with antidote (Zephyr and `jenreh/zsh-utils`) and starship. fzf, zoxide, go-task and uv are pinned in `.devcontainer/Dockerfile`. A `<project>-dev-state` volume mounted at `~/.persist` keeps the pre-commit and antidote caches, the uv-managed Python and the agent logins and plugins (`~/.claude`, `~/.copilot`, `~/.codex`) across rebuilds. The uv, npm and bun downloads are in the volumes `dev-uv-cache` and `dev-npm-cache`, which the dev containers of all projects share.
 
 </details>
 

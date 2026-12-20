@@ -1,8 +1,8 @@
 profile: prod
 
 reflex:
-  deploy_url: secret:mn-server-endpoint
-  api_url: secret:mn-server-endpoint
+  deploy_url: secret:{{ secret_prefix }}-server-endpoint
+  api_url: secret:{{ secret_prefix }}-server-endpoint
   frontend_port: 8080
   backend_port: 8080
   workers: 2
@@ -17,5 +17,5 @@ app:
     ssl_mode: require # use verify-full once the server CA is available
 
   authentication:
-    server_url: secret:mn-server-endpoint
-    server_port: 0 # already part of mn-server-endpoint
+    server_url: secret:{{ secret_prefix }}-server-endpoint
+    server_port: 0 # already part of {{ secret_prefix }}-server-endpoint

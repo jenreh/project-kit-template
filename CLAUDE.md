@@ -26,6 +26,7 @@ This repo is a Copier template, not a project. It generates Python projects and 
 - **User answers end up in shell commands and TOML/YAML**, so every free text question needs a `validator`.
 - **Pins:** GitHub Actions and pre-commit hooks are pinned by commit SHA with a `# frozen: vX.Y.Z` or `# vX.Y.Z` comment. Docker base images are pinned by digest, tools in `.devcontainer/Dockerfile.jinja` by checksum, MCP servers in `.vscode/mcp.json` by exact version. Keep the betterleaks version the same in `.pre-commit-config.yaml` and `02_security_checks.yml`. Dependabot only updates generated projects, so refresh pins here by hand.
 - **Secrets:** generated projects must stay secure by default. No default accounts, no real secrets in `.env.default`, and keep the `deny` list in `template/.claude/settings.json.jinja`.
+- **Commits:** only use the users account in commits, do not commit as claude, copilot, codex, etc.
 
 ## Checking a change
 

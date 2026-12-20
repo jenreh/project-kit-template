@@ -15,12 +15,12 @@ app:
   backend_timeout: 180 # seconds
 
   database:
-    username: secret:mn-db-user
-    password: secret:mn-db-password
-    host: secret:mn-db-host
+    username: secret:{{ secret_prefix }}-db-user
+    password: secret:{{ secret_prefix }}-db-password
+    host: secret:{{ secret_prefix }}-db-host
     port: 5432
-    name: secret:mn-db-name
-    encryption_key: secret:mn-db-encryption-key
+    name: secret:{{ secret_prefix }}-db-name
+    encryption_key: secret:{{ secret_prefix }}-db-encryption-key
     pool_size: 10 # change only when needed
     max_overflow: 30 # change only when needed
     echo: False # Set to True to enable SQL logging

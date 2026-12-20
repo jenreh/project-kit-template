@@ -16,17 +16,65 @@ tasks:
   # Release Commands
   # ----------------------------------------------------------------------------
 
+  suggest:
+    desc: Show the next version and the release notes, from the commits
+    cmds:
+      # Releases are tagged on GitHub, so the tags may be missing here.
+      - git fetch --tags --quiet
+      - task: next-version
+      - |
+        if [ -n "$(git tag --list 'v[0-9]*')" ]; then
+          {{.RUNNER}} git-cliff --unreleased --bump --strip all
+        else
+          {{.RUNNER}} git-cliff --unreleased --tag "v$(uv version --short)" --strip all
+        fi
+
+  next-version:
+    internal: true
+    cmd: |
+      if [ -n "$(git tag --list 'v[0-9]*')" ]; then
+        {{.RUNNER}} git-cliff --bumped-version
+      else
+        echo "v$(uv version --short)"
+      fi
+
   build:
     desc: |
-      Usage: task release:build -- [major|minor|patch], defaults to 'patch'.
-      Bumps version, commits, and creates a GitHub release.
+      Usage: task release:build -- [major|minor|patch]. Without an argument it
+      suggests the version from the commits and asks. Bumps the version, commits,
+      and creates a GitHub release with notes from the commits.
     cmds:
-      - uv run bump-my-version bump {{.CLI_ARGS | default "patch"}}
+      - git fetch --tags --quiet
+      - task: '{{if .CLI_ARGS}}bump-part{{else}}bump-suggested{{end}}'
       - uv sync
       # Only the bumped, tracked files: never sweep stray untracked files into a release.
       - git add -u
       # A separate task, so VERSION is read after the bump.
       - task: publish
+
+  bump-part:
+    internal: true
+    cmd: '{{.RUNNER}} bump-my-version bump {{.CLI_ARGS}}'
+
+  bump-suggested:
+    internal: true
+    vars:
+      NEXT:
+        sh: |
+          if [ -n "$(git tag --list 'v[0-9]*')" ]; then
+            uv run git-cliff --bumped-version
+          else
+            echo "v$(uv version --short)"
+          fi
+    preconditions:
+      # Without a tag this is the first release, of the current version.
+      - sh: test -z "$(git tag --list 'v[0-9]*')" || test "{{.NEXT}}" != "v$(uv version --short)"
+        msg: Nothing to release since {{.NEXT}}.
+    prompt: The commits suggest {{.NEXT}}. Release it?
+    cmd: |
+      if [ "{{.NEXT}}" != "v$(uv version --short)" ]; then
+        {{.RUNNER}} bump-my-version bump --new-version {{trimPrefix "v" .NEXT}}
+      fi
 
   publish:
     internal: true
@@ -35,6 +83,11 @@ tasks:
         sh: uv version --short
     cmds:
       - 'git diff --cached --quiet || git commit -m "chore: release v{{.VERSION}}"'
+      # Written before the push, so a failure here publishes nothing.
+      - mkdir -p .cache
+      - >-
+        {{.RUNNER}} git-cliff --unreleased --tag v{{.VERSION}} --strip all
+        --output .cache/release-notes.md
       - git push
       # Tag the commit just pushed, not whatever the default branch points to.
-      - gh release create v{{.VERSION}} --generate-notes --target "$(git rev-parse HEAD)"
+      - gh release create v{{.VERSION}} --notes-file .cache/release-notes.md --target "$(git rev-parse HEAD)"
