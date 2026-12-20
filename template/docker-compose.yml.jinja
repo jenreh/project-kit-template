@@ -1,5 +1,5 @@
 # Run with: docker compose --env-file .env.docker up --build
-# Both services fail to start until .env.docker sets POSTGRES_PASSWORD and the mn-db-*
+# Both services fail to start until .env.docker sets POSTGRES_PASSWORD and the {{ secret_prefix }}-db-*
 # secrets (see .env.default). All ports are bound to loopback: this file is for local
 # testing, so put a TLS-terminating proxy in front of the app for anything else.
 services:
@@ -17,6 +17,10 @@ services:
     # Put the app into the same network as the DB so it can reach the DB at host 'db'
     networks:
       - {{ project_name }}-network
+    volumes:
+      # uv, npm and bun downloads, shared with the images that run as the same user
+      - uv-cache:/cache/uv
+      - npm-cache:/cache/npm
     ports:
       - "127.0.0.1:8080:8080"
     security_opt:
@@ -48,11 +52,15 @@ services:
 
   db:
     container_name: {{ project_name }}-db
-    image: pgvector/pgvector:0.8.7-pg18-trixie
+    image: pgvector/pgvector:1.0.0-pg19-trixie
     restart: unless-stopped
     volumes:
-      # PostgreSQL 18 images keep their data in a versioned subdirectory of this path.
+      # PostgreSQL 18+ images keep their data in a versioned subdirectory of this path
+      # and refuse a volume of another major version, so the volume name carries it.
       - postgres-data:/var/lib/postgresql
+    configs:
+      - source: pgvector-init
+        target: /docker-entrypoint-initdb.d/01-pgvector.sql
     environment:
       POSTGRES_USER: postgres
       POSTGRES_DB: {{ db_name }}
@@ -67,9 +75,20 @@ services:
     networks:
       - {{ project_name }}-network
 
+configs:
+  # Enables pgvector when the database volume is created
+  pgvector-init:
+    content: CREATE EXTENSION IF NOT EXISTS vector;
+
 volumes:
+  # One cache for all projects whose image runs as uid 10001. Compose warns that another
+  # project created these volumes; that is expected.
+  uv-cache:
+    name: app-uv-cache-uid10001
+  npm-cache:
+    name: app-npm-cache-uid10001
   postgres-data:
-    name: {{ project_name }}-postgres-data
+    name: {{ project_name }}-postgres19-data
 networks:
   {{ project_name }}-network:
     driver: bridge
