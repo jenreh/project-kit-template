@@ -75,7 +75,7 @@ cd my-project && task init
 | `use_devcontainer` | `true` | any project type. The DB service is added only when there is a database. |
 | `include_docker` | `true` for reflex | Dockerfile and docker tasks. Reflex also gets a compose file. Ships a `.dockerignore`. |
 | `devcontainer_docker` | `false` | asked with dev container and Docker. Mounts the host Docker daemon into the dev container. |
-| `include_terraform` | `false` | `terraform/` scaffold and the `dev:` / `prod:` deploy tasks |
+| `include_terraform` | `false` | `terraform/` with the state storage bootstrap, a skeleton for your infrastructure and the `dev:` / `prod:` deploy tasks |
 | `cloud_provider` | `azure` | asked with `include_terraform`. `azure` or `aws`. |
 | `include_docs` | `true` for Python | `docs/` folder with a [pypress](https://github.com/jenreh/pypress) site, `task docs:serve` and `task docs:build` |
 | `include_graph` | `false` | adds runic-py for graph schema migrations and an OGM for Cypher databases |
@@ -183,7 +183,7 @@ The container uses zsh with antidote (Zephyr and `jenreh/zsh-utils`) and starshi
 <summary><b>Optional features in detail</b></summary>
 
 - **Database**: `alembic/env.py` is rendered for AppKit in reflex projects, or as a plain SQLAlchemy variant that reads `$DATABASE_URL` or `alembic.ini` in Python projects. `task db:*` works in both.
-- **Terraform**: `terraform/deploy.py` is one script for both clouds. `cloud_provider` sets its `CLOUD` constant, which you can change later to switch clouds. It checks the cloud login itself, so the `dev:` and `prod:` tasks just call it.
+- **Terraform**: `terraform/bootstrap/` creates the remote state storage, and the `*.tf` files in `terraform/` are a small skeleton with one resource group. Both are rendered for the chosen `cloud_provider`. `terraform/deploy.py` is one script for both clouds. It checks the cloud login itself, so the `dev:` and `prod:` tasks just call it. Every environment has its own state storage and its own local bootstrap state.
 - **GraphDB**: `include_graph` adds `runic-py` to the dependencies and points to the `runic-*` skills in `AGENTS.md`. The skills come with the `jenreh-graphdb` plugin. It also relaxes the `typer` pin to `>=0.26.0`, which runic-py needs.
 - **Docker**: `.dockerignore` ships whenever `include_docker` is on, and its contents depend on `project_type`.
 - **Scripts**: scripts that run on the host (`scripts/*.py`, `terraform/deploy.py`) use only the standard library. Scripts that only run inside a container (`start.sh`, `.devcontainer/post-create.sh`) stay bash.

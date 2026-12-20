@@ -1,0 +1,152 @@
+# Creates the storage for the Terraform state of one environment. Run it once per
+# environment with `task dev:bootstrap` or `task prod:bootstrap`.
+
+locals {
+  tags = {
+    Environment = var.environment
+    ManagedBy   = "terraform"
+    Project     = var.project
+    Purpose     = "terraform-state"
+  }
+}
+{% if cloud_provider == 'aws' %}
+# S3 encrypts every object by default.
+resource "aws_s3_bucket" "tfstate" {
+  bucket = var.state_bucket_name
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+# Keeps old versions, so a broken state can be restored.
+resource "aws_s3_bucket_versioning" "tfstate" {
+  bucket = aws_s3_bucket.tfstate.id
+
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "tfstate" {
+  bucket = aws_s3_bucket.tfstate.id
+
+  rule {
+    id     = "expire-old-versions"
+    status = "Enabled"
+
+    filter {}
+
+    noncurrent_version_expiration {
+      noncurrent_days = var.state_retention_days
+    }
+  }
+
+  depends_on = [aws_s3_bucket_versioning.tfstate]
+}
+
+resource "aws_s3_bucket_public_access_block" "tfstate" {
+  bucket = aws_s3_bucket.tfstate.id
+
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+data "aws_iam_policy_document" "tls_only" {
+  statement {
+    sid       = "DenyInsecureTransport"
+    effect    = "Deny"
+    actions   = ["s3:*"]
+    resources = [aws_s3_bucket.tfstate.arn, "${aws_s3_bucket.tfstate.arn}/*"]
+
+    principals {
+      type        = "*"
+      identifiers = ["*"]
+    }
+
+    condition {
+      test     = "Bool"
+      variable = "aws:SecureTransport"
+      values   = ["false"]
+    }
+  }
+}
+
+resource "aws_s3_bucket_policy" "tfstate" {
+  bucket = aws_s3_bucket.tfstate.id
+  policy = data.aws_iam_policy_document.tls_only.json
+
+  depends_on = [aws_s3_bucket_public_access_block.tfstate]
+}
+{%- else %}
+data "azurerm_client_config" "current" {}
+
+resource "azurerm_resource_group" "tfstate" {
+  name     = var.state_resource_group_name
+  location = var.location
+  tags     = local.tags
+}
+
+resource "azurerm_storage_account" "tfstate" {
+  name                     = var.state_storage_account_name
+  resource_group_name      = azurerm_resource_group.tfstate.name
+  location                 = azurerm_resource_group.tfstate.location
+  account_tier             = "Standard"
+  account_replication_type = var.state_replication_type
+  tags                     = local.tags
+
+  # Access only through Microsoft Entra ID, never with an account key.
+  shared_access_key_enabled       = false
+  allow_nested_items_to_be_public = false
+
+  # Keeps old versions, so a broken state can be restored.
+  blob_properties {
+    versioning_enabled = true
+
+    delete_retention_policy {
+      days = var.state_retention_days
+    }
+
+    container_delete_retention_policy {
+      days = var.state_retention_days
+    }
+  }
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+resource "azurerm_storage_container" "tfstate" {
+  name                  = var.state_container_name
+  storage_account_id    = azurerm_storage_account.tfstate.id
+  container_access_type = "private"
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+# Owner does not include access to blobs, so the account that runs the bootstrap
+# needs this role to read and write the state. Grant it to others in the same way.
+resource "azurerm_role_assignment" "state_writer" {
+  scope                = azurerm_storage_account.tfstate.id
+  role_definition_name = "Storage Blob Data Contributor"
+  principal_id         = data.azurerm_client_config.current.object_id
+
+  lifecycle {
+    # A second person who runs the bootstrap must not lock out the first one.
+    ignore_changes = [principal_id]
+  }
+}
+
+# Protects the account against deletion outside of Terraform.
+resource "azurerm_management_lock" "tfstate" {
+  name       = "terraform-state-lock"
+  scope      = azurerm_storage_account.tfstate.id
+  lock_level = "CanNotDelete"
+  notes      = "Holds the Terraform state of ${var.project} (${var.environment})"
+}
+{%- endif %}

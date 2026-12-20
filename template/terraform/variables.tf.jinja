@@ -1,0 +1,58 @@
+{%- if cloud_provider == 'aws' -%}
+variable "aws_region" {
+  description = "AWS region for all resources"
+  type        = string
+}
+
+{% endif -%}
+variable "environment" {
+  description = "Environment name, for example dev or prod"
+  type        = string
+
+  validation {
+    condition     = can(regex("^[a-z][a-z0-9-]*$", var.environment))
+    error_message = "Use lower case letters, digits and hyphens, and start with a letter."
+  }
+}
+{% if cloud_provider == 'azure' %}
+variable "location" {
+  description = "Azure region for all resources"
+  type        = string
+}
+{% endif %}
+variable "project" {
+  description = "Project name, used in resource names and tags"
+  type        = string
+  default     = "{{ project_name }}"
+}
+{% if cloud_provider == 'azure' %}
+variable "subscription_id" {
+  description = "Azure subscription ID"
+  type        = string
+}
+{% endif %}
+# ─── State storage ────────────────────────────────────────────────────────────
+# Created by bootstrap/. deploy.py reads these values from the tfvars file. They
+# are declared here only so that Terraform does not warn about unknown variables.
+{% if cloud_provider == 'aws' %}
+variable "state_bucket_name" {
+  description = "S3 bucket that holds the Terraform state"
+  type        = string
+}
+{%- else %}
+variable "state_container_name" {
+  description = "Blob container that holds the Terraform state"
+  type        = string
+  default     = "tfstate"
+}
+
+variable "state_resource_group_name" {
+  description = "Resource group of the state storage account"
+  type        = string
+}
+
+variable "state_storage_account_name" {
+  description = "Storage account that holds the Terraform state"
+  type        = string
+}
+{%- endif %}

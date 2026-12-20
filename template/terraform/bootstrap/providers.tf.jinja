@@ -1,0 +1,42 @@
+terraform {
+  required_version = ">= 1.11"
+
+  required_providers {
+{%- if cloud_provider == 'aws' %}
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 6.75"
+    }
+{%- else %}
+    azurerm = {
+      source  = "hashicorp/azurerm"
+      version = "~> 5.16"
+    }
+{%- endif %}
+  }
+
+  # No backend block: this configuration creates the remote state storage, so its
+  # own state stays in a local file. deploy.py uses one workspace per environment.
+}
+{% if cloud_provider == 'aws' %}
+provider "aws" {
+  region = var.aws_region
+
+  default_tags {
+    tags = local.tags
+  }
+}
+{%- else %}
+provider "azurerm" {
+  subscription_id                = var.subscription_id
+  resource_providers_to_register = ["Microsoft.Storage"]
+  storage_use_azuread            = true
+
+  features {
+    storage {
+      # The account has no shared keys, so do not probe its data plane.
+      data_plane_available = false
+    }
+  }
+}
+{%- endif %}

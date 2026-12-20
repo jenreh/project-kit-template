@@ -87,8 +87,11 @@ EXPECT_PRESENT = {
         "docs/index.md",
         "docs/custom.css",
         "Dockerfile",
+        "terraform/main.tf",
+        "terraform/prod.auto.tfvars.example",
+        "terraform/bootstrap/main.tf",
     ],
-    "reflex-full": [".env.default", "scripts/init_env.py", "app/app.py", "Dockerfile", "terraform/deploy.py", "alembic.ini", "docs/pypress.json"],
+    "reflex-full": [".env.default", "scripts/init_env.py", "app/app.py", "Dockerfile", "terraform/deploy.py", "terraform/main.tf", "terraform/bootstrap/main.tf", "alembic.ini", "docs/pypress.json"],
 }
 EXPECT_ABSENT = {
     "python-minimal": [

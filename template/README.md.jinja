@@ -43,6 +43,40 @@ task docs:serve   # preview with live reload
 task docs:build   # static website in site/
 ```
 
+{% endif %}{% if include_terraform %}## Infrastructure
+
+`terraform/` holds the {{ 'AWS' if cloud_provider == 'aws' else 'Azure' }} infrastructure. `terraform/bootstrap/` creates the storage for the
+Terraform state, and `terraform/main.tf` is where your own resources go.
+
+1. Copy `terraform/dev.auto.tfvars.example` to `terraform/dev.auto.tfvars` and fill in
+   your values. Git ignores the copy.
+2. Create the state storage. You do this once per environment:
+
+   ```sh
+   task dev:bootstrap
+   ```
+
+3. Deploy the infrastructure. Run the same command again after every change. It shows
+   the plan and asks before it applies it:
+
+   ```sh
+   task dev:migrate
+   ```
+
+Use the `prod:` tasks and `prod.auto.tfvars` for production.
+{%- if cloud_provider == 'azure' %}
+
+The bootstrap needs the Owner role on the subscription, because it assigns a role and
+creates a lock. It gives your account access to the state. Azure can take a few minutes
+to apply this, so wait and try again if the first `task dev:migrate` fails with a 403
+error. Other people who deploy need the role `Storage Blob Data Contributor` on the state
+storage account.
+{%- endif %}
+
+Commit the `.terraform.lock.hcl` files. The bootstrap keeps its own state in
+`terraform/bootstrap/terraform.tfstate.d/`, which git ignores, so keep a backup of that
+folder.
+
 {% endif %}## Commits and releases
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org):

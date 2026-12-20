@@ -1,0 +1,14 @@
+# deploy.py prints this output after a deployment and for the status task.
+output "deployment_summary" {
+  description = "Key facts about the deployed environment"
+  value = {
+    environment    = var.environment
+{%- if cloud_provider == 'aws' %}
+    region         = var.aws_region
+    resource_group = aws_resourcegroups_group.main.name
+{%- else %}
+    location       = azurerm_resource_group.main.location
+    resource_group = azurerm_resource_group.main.name
+{%- endif %}
+  }
+}

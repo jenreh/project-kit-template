@@ -78,6 +78,26 @@ updates:
       - "docker"
 {%- endfor %}
 {%- endif %}
+{%- if include_terraform %}
+
+  - package-ecosystem: "terraform"
+    commit-message:
+      prefix: "chore(deps)"
+    directories:
+      - "/terraform"
+      - "/terraform/bootstrap"
+    schedule:
+      interval: "weekly"
+      day: "tuesday"
+      time: "09:00"
+      timezone: "Europe/Berlin"
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 3
+    labels:
+      - "dependencies"
+      - "terraform"
+{%- endif %}
 
   - package-ecosystem: "uv"
     commit-message:

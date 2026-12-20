@@ -1,0 +1,83 @@
+{%- if cloud_provider == 'aws' -%}
+variable "aws_region" {
+  description = "AWS region of the state bucket"
+  type        = string
+}
+
+{% endif -%}
+variable "environment" {
+  description = "Environment name, for example dev or prod"
+  type        = string
+
+  validation {
+    condition     = can(regex("^[a-z][a-z0-9-]*$", var.environment))
+    error_message = "Use lower case letters, digits and hyphens, and start with a letter."
+  }
+}
+{% if cloud_provider == 'azure' %}
+variable "location" {
+  description = "Azure region of the state storage account"
+  type        = string
+}
+{% endif %}
+variable "project" {
+  description = "Project name, used in tags"
+  type        = string
+  default     = "{{ project_name }}"
+}
+{% if cloud_provider == 'aws' %}
+variable "state_bucket_name" {
+  description = "S3 bucket for the Terraform state, unique across all of AWS"
+  type        = string
+
+  validation {
+    condition     = can(regex("^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$", var.state_bucket_name))
+    error_message = "Use 3 to 63 lower case letters, digits and hyphens."
+  }
+}
+{%- else %}
+variable "state_container_name" {
+  description = "Blob container for the Terraform state"
+  type        = string
+  default     = "tfstate"
+}
+
+variable "state_replication_type" {
+  description = "Replication type of the state storage account"
+  type        = string
+  default     = "LRS"
+}
+
+variable "state_resource_group_name" {
+  description = "Resource group for the state storage account"
+  type        = string
+}
+{%- endif %}
+
+variable "state_retention_days" {
+  description = "How many days {{ 'old state versions' if cloud_provider == 'aws' else 'deleted state files' }} are kept"
+  type        = number
+  default     = 30
+
+  validation {
+    condition     = var.state_retention_days >= 1 && var.state_retention_days <= 365
+    error_message = "Use 1 to 365 days."
+  }
+}
+{%- if cloud_provider == 'azure' %}
+
+variable "state_storage_account_name" {
+  description = "Storage account for the Terraform state, unique across all of Azure"
+  type        = string
+
+  validation {
+    condition     = can(regex("^[a-z0-9]{3,24}$", var.state_storage_account_name))
+    error_message = "Use 3 to 24 lower case letters and digits."
+  }
+}
+
+variable "subscription_id" {
+  description = "Azure subscription ID"
+  type        = string
+}
+{%- endif %}

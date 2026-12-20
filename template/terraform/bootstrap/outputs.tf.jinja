@@ -1,0 +1,14 @@
+# deploy.py prints this output and saves it to backend_config.json.
+output "backend_configuration" {
+  description = "Where the remote Terraform state is stored"
+  value = {
+{%- if cloud_provider == 'aws' %}
+    bucket = aws_s3_bucket.tfstate.bucket
+    region = var.aws_region
+{%- else %}
+    resource_group_name  = azurerm_resource_group.tfstate.name
+    storage_account_name = azurerm_storage_account.tfstate.name
+    container_name       = azurerm_storage_container.tfstate.name
+{%- endif %}
+  }
+}

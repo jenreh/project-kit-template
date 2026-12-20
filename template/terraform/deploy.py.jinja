@@ -29,7 +29,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-# Rendered from the copier answer. Switch clouds by changing it to "aws" or "azure".
+# Rendered from the copier answer cloud_provider, like the *.tf files in this folder.
 CLOUD = "{{ cloud_provider }}"
 
 TERRAFORM_DIR = Path(__file__).resolve().parent
@@ -307,6 +307,35 @@ def plan_and_apply(tfvars: TfVars, plan: str, cwd: Path, ask: bool) -> None:
         plan_file.unlink(missing_ok=True)  # plans contain secrets in clear text
 
 
+def select_bootstrap_workspace(tfvars: TfVars) -> None:
+    """Gives every environment its own local bootstrap state.
+
+    With one shared state, the bootstrap of a second environment would replace the
+    state storage of the first one.
+    """
+    if (BOOTSTRAP_DIR / "terraform.tfstate").is_file():
+        # Created before there were workspaces. A new workspace would not know the
+        # existing storage and would try to create it again.
+        warning("Using the existing bootstrap/terraform.tfstate")
+        return
+    environment = tfvars.read("environment")
+    if not environment:
+        raise DeployError("Set environment in your tfvars")
+    run(
+        "terraform",
+        "workspace",
+        "select",
+        "-or-create",
+        environment,
+        cwd=BOOTSTRAP_DIR,
+    )
+
+
+def bootstrap_done() -> bool:
+    states = ("terraform.tfstate", "terraform.tfstate.d/*/terraform.tfstate")
+    return any(any(BOOTSTRAP_DIR.glob(pattern)) for pattern in states)
+
+
 def uses_remote_backend(cloud: Cloud) -> bool:
     """True once `terraform init -backend-config=...` has run (see migrate)."""
     state = TERRAFORM_DIR / ".terraform" / "terraform.tfstate"
@@ -328,6 +357,7 @@ def bootstrap(cloud: Cloud, tfvars: TfVars) -> None:
     step("Initializing Terraform (bootstrap)")
     run("terraform", "init", cwd=BOOTSTRAP_DIR)
     run("terraform", "validate", cwd=BOOTSTRAP_DIR)
+    select_bootstrap_workspace(tfvars)
 
     step("Planning and applying the bootstrap configuration")
     plan_and_apply(tfvars, "bootstrap.tfplan", BOOTSTRAP_DIR, ask=False)
@@ -373,7 +403,7 @@ def status(cloud: Cloud) -> None:
             print(output_of("terraform", "output", "deployment_summary"))
         except DeployError:
             warning("Main infra not yet deployed")
-    elif (BOOTSTRAP_DIR / "terraform.tfstate").is_file():
+    elif bootstrap_done():
         success("Bootstrap completed, ready for migration")
     else:
         warning("Bootstrap not run")
