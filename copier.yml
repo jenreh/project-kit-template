@@ -290,16 +290,6 @@ _tasks:
   # Re-running git init on an existing repo is safe; -c keeps it quiet on update.
   - ["git", "-c", "init.defaultBranch=main", "init", "-q"]
   - ["uv", "sync"]
-  # Jinja cannot read the home dir, so a task fills it into .env.default. It has to run
-  # before the initial commit, and `task init` copies the value on into .env.
-  - command:
-      - "{{ _copier_python }}"
-      - "-c"
-      - >-
-        from pathlib import Path; p = Path('.env.default');
-        p.write_text(p.read_text(encoding='utf-8').replace('<your home>', Path.home().as_posix()),
-        encoding='utf-8', newline='\n')
-    when: "{{ project_type == 'reflex' }}"
   # github_publish.py pushes the local history, so it needs a commit.
   # Publishing happens once: github_publish.py deletes itself, so never on update.
   - command: ["git", "add", "-A"]
