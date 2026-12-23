@@ -62,11 +62,7 @@ includes:
   #   dir: ./services/api
   #   vars:
   #     IMAGE_NAME: api-image
-{% if include_docs %}
   docs: ./taskfiles/Taskfile.docs.yml
-{%- else %}
-  # docs: ./taskfiles/Taskfile.docs.yml
-{%- endif %}
 {% if include_terraform %}
   dev:
     taskfile: ./taskfiles/Taskfile.terraform.yaml
