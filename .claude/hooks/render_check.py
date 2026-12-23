@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["copier>=9.10", "pyyaml>=6"]
+# dependencies = ["copier>=9.19.2", "pyyaml>=6.0.5"]
 # ///
 """Render the template after an edit and check that the output still parses.
 
@@ -66,9 +66,11 @@ VARIANTS: dict[str, dict[str, Any]] = {
         "cloud_provider": "aws",
         "include_docs": True,
         "include_graph": True,
+        "use_appkit_vault": True,
         "coding_agents": ["claude", "copilot", "codex"],
         "agent_plugins": ["jenreh", "mattpocock"],
     },
+    "reflex-defaults": {"project_type": "reflex"},
 }
 
 # Files every render must (not) contain, relative to the output root.
@@ -91,7 +93,8 @@ EXPECT_PRESENT = {
         "terraform/prod.auto.tfvars.example",
         "terraform/bootstrap/main.tf",
     ],
-    "reflex-full": [".env.default", "scripts/init_env.py", "app/app.py", "Dockerfile", "terraform/deploy.py", "terraform/main.tf", "terraform/bootstrap/main.tf", "alembic.ini", "docs/pypress.json"],
+    "reflex-full": [".env.default", "scripts/init_env.py", "app/app.py", "Dockerfile", "terraform/deploy.py", "terraform/main.tf", "terraform/bootstrap/main.tf", "alembic.ini", "docs/pypress.json", ".devcontainer/run-once.sh", "alembic/versions/2026_12_23_appkit_auth_2.0.py"],
+    "reflex-defaults": [".devcontainer/devcontainer.json", ".devcontainer/run-once.sh", "alembic/versions/2026_12_23_appkit_auth_2.0.py"],
 }
 EXPECT_ABSENT = {
     "python-minimal": [
@@ -103,7 +106,7 @@ EXPECT_ABSENT = {
         "terraform",
         "scripts/init_env.py",
     ],
-    "python-db-docker": ["app", "docker-compose.yml", "start.sh", "rxconfig.py"],
+    "python-db-docker": [".devcontainer/run-once.sh", "alembic/versions/2026_12_23_appkit_auth_2.0.py", "app", "docker-compose.yml", "start.sh", "rxconfig.py"],
     "reflex-full": ["render_check", "tests/test_smoke.py"],
 }
 

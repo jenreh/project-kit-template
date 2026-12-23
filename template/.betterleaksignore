@@ -1,0 +1,2 @@
+# Fingerprints of false positives, one per line. A finding shows its fingerprint in the
+# report of `betterleaks ... -o -`.

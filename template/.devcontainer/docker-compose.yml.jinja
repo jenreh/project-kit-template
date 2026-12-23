@@ -2,8 +2,9 @@ services:
   app:
     container_name: {{ project_name }}-dev
     image: {{ project_name }}/dev-app
-    mem_limit: 8g
-    cpus: 4
+    # Apple Container gives a container 1 GiB without a limit. No cpus limit, so
+    # Docker Desktop and OrbStack can use every core for builds and tests.
+    mem_limit: 6g
     build:
       # The Dockerfile copies nothing, so only send this folder as build context
       context: .
@@ -14,30 +15,84 @@ services:
       # Only this project: sibling repos and their .env files stay out of reach of
       # the tools and coding agents running in the container.
       - ..:/workspaces/{{ project_name }}:rw,cached
+      # Generated trees stay on the engine's Linux filesystem: much faster than the
+      # bind mount, and host and container never overwrite each other's files.
+      - type: volume
+        source: project-cache
+        target: /workspaces/{{ project_name }}/.cache
+        volume: { nocopy: true }
+{%- if project_type == 'reflex' %}
+      - type: volume
+        source: reflex-web
+        target: /workspaces/{{ project_name }}/.web
+        volume: { nocopy: true }
+{%- endif %}
       # Survives rebuilds: the container's .venv, pre-commit and antidote caches,
       # uv-managed Python and tools{% if coding_agents %}, {{ coding_agents | join('/') }} logins and plugins{% endif %} (symlinked, see Dockerfile)
       - dev-state:/home/vscode/.persist
       # uv, npm and bun downloads, shared by the dev containers of all projects
       - uv-cache:/cache/uv
       - npm-cache:/cache/npm
+{%- if devcontainer_docker %}
+      # Socktainer (Apple Container) relays the socket only at this exact path
+      - /var/run/docker.sock:/var/run/docker.sock
+{%- endif %}
+    # Hide the host's virtualenvs from file watchers and recursive scans
+    tmpfs:
+      - /workspaces/{{ project_name }}/.venv:ro
+      - /workspaces/{{ project_name }}/.venv.mac:ro
     environment:
+      WORKSPACE: /workspaces/{{ project_name }}
+      # Keep the virtualenv in the dev-state volume: faster than the bind mount
+      UV_PROJECT_ENVIRONMENT: &venv /home/vscode/.persist/.venv
+      VIRTUAL_ENV: *venv
+      # The uv cache and the dev-state volume are different filesystems
+      UV_LINK_MODE: copy
+{%- if 'claude' in coding_agents %}
+      # Keep .claude.json inside the persisted ~/.claude volume
+      CLAUDE_CONFIG_DIR: /home/vscode/.claude
+{%- endif %}
+{%- if project_type == 'reflex' %}
+      PROFILES: local,devcontainer
+      # Bun and Node downloaded by Reflex survive rebuilds
+      REFLEX_DIR: /home/vscode/.persist/reflex
+      # One Reflex process at a time, all of them write to .web
+      RUN_LOCK: bash .devcontainer/run-once.sh
+{%- endif %}
+{%- if use_appkit_vault %}
+      # appkit-vault runs on the host. Values in .env override these.
+      AZURE_KEY_VAULT_URL: https://host.docker.internal:8443
+      APPKIT_VAULT_CA_BUNDLE: /home/vscode/.config/appkit/vault-certs/ca.pem
+      # Keeps the vault login across rebuilds
+      APPKIT_VAULT_CONFIG_DIR: /home/vscode/.persist/vault
+{%- endif %}
       # Downloads go to the shared cache volumes
       UV_CACHE_DIR: /cache/uv
       npm_config_cache: /cache/npm
       BUN_INSTALL_CACHE_DIR: /cache/npm/bun
     # VS Code connects before post-create.sh is done and needs these folders, which a
     # volume from an older image lacks
+{%- if use_appkit_vault %}
+    # Docker Desktop and OrbStack resolve host.docker.internal themselves. Socktainer
+    # does not: run `appkit-vault agent install --container-dns` once on the Mac.
+{%- endif %}
     command:
       - bash
       - -c
-      - install -d -o vscode -g vscode /home/vscode/.persist/vscode/{,extensions,profiles} && exec sleep infinity
+      - |
+        install -d -o vscode -g vscode /home/vscode/.persist/vscode/{,extensions,profiles} || exit 1
+{%- if use_appkit_vault %}
+        getent hosts host.docker.internal >/dev/null ||
+          echo "$${APPKIT_CONTAINER_DNS_IP:-203.0.113.113} host.docker.internal" >> /etc/hosts
+{%- endif %}
+        exec sleep infinity
     networks:
       - {{ project_name }}-network
 {%- if project_type == 'reflex' or include_db %}
 
   db:
     container_name: {{ project_name }}-dev-db
-    mem_limit: 3g
+    mem_limit: 1g
     cpus: 2
     image: pgvector/pgvector:1.0.0-pg19-trixie
     restart: unless-stopped
@@ -51,7 +106,7 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_DB: {{ db_name }}
       # Development only: throwaway credentials, reachable from this machine alone.
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_PASSWORD: postgres # betterleaks:allow (local dev database)
     ports:
       - "127.0.0.1:5434:5432"
     networks:
@@ -71,6 +126,10 @@ volumes:
     name: dev-npm-cache
   dev-state:
     name: {{ project_name }}-dev-state
+  project-cache:
+{%- if project_type == 'reflex' %}
+  reflex-web:
+{%- endif %}
 {%- if project_type == 'reflex' or include_db %}
   dev-postgres-data:
     name: {{ project_name }}-dev-postgres19-data
