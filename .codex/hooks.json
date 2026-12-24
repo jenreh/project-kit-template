@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|MultiEdit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run --quiet --script '/Users/jens/Workspace/templates/project-kit-template/.codex/hooks/render_check.py'",
+            "timeout": 120
+          }
+        ]
+      }
+    ]
+  }
+}
