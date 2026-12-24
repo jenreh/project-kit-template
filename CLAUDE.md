@@ -29,7 +29,7 @@ This repo is a Copier template, not a project. It generates Python projects and 
 
 ## Checking a change
 
-A PostToolUse hook (`.claude/hooks/render_check.py`, set up in `.claude/settings.json`) runs after every edit to `template/**` or `copier.yml`. It renders three answer sets from the working tree with tasks skipped, parses every rendered JSON, TOML, YAML and Python file, and checks that feature files are present or excluded as expected. If it reports a problem, fix it before you go on. When you add a question or a conditional file, add it to the variants and the expected file lists in that script.
+A PostToolUse hook (`.claude/hooks/render_check.py`, set up in `.claude/settings.json` for Claude Code and `.codex/hooks.json` for Codex) runs after every edit to `template/**` or `copier.yml`. It renders three answer sets from the working tree with tasks skipped, parses every rendered JSON, TOML, YAML and Python file, and checks that feature files are present or excluded as expected. If it reports a problem, fix it before you go on. When you add a question or a conditional file, add it to the variants and the expected file lists in that script.
 
 Run it by hand:
 

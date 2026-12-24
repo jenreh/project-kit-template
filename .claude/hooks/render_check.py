@@ -4,14 +4,14 @@
 # ///
 """Render the template after an edit and check that the output still parses.
 
-Claude Code runs this as a PostToolUse hook (see .claude/settings.json). It reads
-the hook payload from stdin and does nothing unless the edited file is part of the
+Claude Code and Codex run this as a PostToolUse hook (see .claude/settings.json and
+.codex/hooks.json). It reads the hook payload from stdin and does nothing unless the edited file is part of the
 template (template/** or copier.yml). Otherwise it renders a few answer sets from
 the working tree (dirty changes included) into temp folders, with tasks skipped,
 and parses every rendered JSON, TOML, YAML and Python file.
 
-On failure it prints the problems to stderr and exits with code 2, which Claude
-Code feeds back to Claude. Run it by hand with --all to check without a payload:
+On failure it prints the problems to stderr and exits with code 2, which
+feeds them back to the agent. Run it by hand with --all to check without a payload:
 
     uv run --script .claude/hooks/render_check.py --all
 """
@@ -32,6 +32,11 @@ import yaml
 from copier import run_copy
 
 ROOT = Path(__file__).resolve().parents[2]
+
+# The file headers of a Codex apply_patch call.
+PATCH_FILE = re.compile(
+    r"^\*\*\* (?:(?:Add|Update|Delete) File|Move to): (.+)$", re.MULTILINE
+)
 
 # Few renders that together switch every question on and off at least once.
 VARIANTS: dict[str, dict[str, Any]] = {
@@ -113,19 +118,24 @@ EXPECT_ABSENT = {
 }
 
 
-def edited_path() -> Path | None:
-    """The file the tool call touched, or None when there is no usable payload."""
+def edited_paths() -> list[Path]:
+    """The files the tool call touched, empty when there is no usable payload."""
     try:
         payload = json.load(sys.stdin)
     except json.JSONDecodeError:
-        return None
-    file_path = (payload.get("tool_input") or {}).get("file_path")
-    return Path(file_path).resolve() if file_path else None
+        return []
+    tool_input = payload.get("tool_input") or {}
+    if file_path := tool_input.get("file_path"):
+        return [Path(file_path).resolve()]
+    # Codex passes the whole patch, with paths relative to its working directory.
+    cwd = Path(payload.get("cwd") or ROOT)
+    return [
+        (cwd / name.strip()).resolve()
+        for name in PATCH_FILE.findall(tool_input.get("command") or "")
+    ]
 
 
-def touches_template(path: Path | None) -> bool:
-    if path is None:
-        return False
+def touches_template(path: Path) -> bool:
     return path == ROOT / "copier.yml" or path.is_relative_to(ROOT / "template")
 
 
@@ -218,7 +228,7 @@ def check_variant(name: str, data: dict[str, Any], workdir: Path) -> list[str]:
 
 
 def main() -> int:
-    if "--all" not in sys.argv and not touches_template(edited_path()):
+    if "--all" not in sys.argv and not any(map(touches_template, edited_paths())):
         return 0
     with tempfile.TemporaryDirectory(prefix="render-check-") as tmp:
         problems = [
