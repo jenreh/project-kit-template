@@ -79,8 +79,11 @@ EXPECT_PRESENT = {
         "pyproject.toml",
         "render_check/__init__.py",
         "tests/test_smoke.py",
+        ".env.default",
+        "scripts/init_env.py",
     ],
     "python-db-docker": [
+        ".devcontainer/dotenv/.env.default",
         "alembic.ini",
         ".devcontainer/devcontainer.json",
         ".devcontainer/initdb/01-pgvector.sh",
@@ -93,8 +96,8 @@ EXPECT_PRESENT = {
         "terraform/prod.auto.tfvars.example",
         "terraform/bootstrap/main.tf",
     ],
-    "reflex-full": [".env.default", "scripts/init_env.py", "app/app.py", "Dockerfile", "terraform/deploy.py", "terraform/main.tf", "terraform/bootstrap/main.tf", "alembic.ini", "docs/pypress.json", ".devcontainer/run-once.sh", "alembic/versions/2026_12_23_appkit_auth_2.0.py"],
-    "reflex-defaults": [".devcontainer/devcontainer.json", ".devcontainer/run-once.sh", "alembic/versions/2026_12_23_appkit_auth_2.0.py"],
+    "reflex-full": [".env.default", "scripts/init_env.py", "app/app.py", "Dockerfile", "terraform/deploy.py", "terraform/main.tf", "terraform/bootstrap/main.tf", "alembic.ini", "docs/pypress.json", ".devcontainer/run-once.sh", ".devcontainer/dotenv/.env.default", "alembic/versions/2026_12_23_appkit_auth_2.0.py"],
+    "reflex-defaults": [".devcontainer/devcontainer.json", ".devcontainer/run-once.sh", ".devcontainer/dotenv/.env.default", "alembic/versions/2026_12_23_appkit_auth_2.0.py"],
 }
 EXPECT_ABSENT = {
     "python-minimal": [
@@ -104,7 +107,6 @@ EXPECT_ABSENT = {
         "Dockerfile",
         "docs",
         "terraform",
-        "scripts/init_env.py",
     ],
     "python-db-docker": [".devcontainer/run-once.sh", "alembic/versions/2026_12_23_appkit_auth_2.0.py", "app", "docker-compose.yml", "start.sh", "rxconfig.py"],
     "reflex-full": ["render_check", "tests/test_smoke.py"],

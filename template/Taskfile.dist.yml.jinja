@@ -1,6 +1,11 @@
 # yaml-language-server: $schema=https://taskfile.dev/schema.json
 
 version: "3"
+{%- if project_type == 'python' %}
+
+# Settings for local development. A variable that is already set wins over .env.
+dotenv: [".env"]
+{%- endif %}
 
 # This file only includes others, the tasks live in ./taskfiles/. Every taskfile
 # there is shipped with the project. This block is the switchboard: an include is

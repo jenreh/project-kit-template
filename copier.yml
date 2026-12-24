@@ -219,8 +219,6 @@ _exclude:
   - "{% if project_type != 'reflex' %}/configuration{% endif %}"
   - "{% if project_type != 'reflex' %}/assets{% endif %}"
   - "{% if project_type != 'reflex' %}/components{% endif %}"
-  - "{% if project_type != 'reflex' %}/.env.default{% endif %}"
-  - "{% if project_type != 'reflex' %}/scripts/init_env.py{% endif %}"
   # github workflows: docker-publish ↔ include_docker; pypi-publish ↔ python libs
   - "{% if not include_docker %}/.github/workflows/04_build_and_publish_docker_image.yml{% endif %}"
   - "{% if project_type != 'python' %}/.github/workflows/05_publish_to_pypi.yml{% endif %}"

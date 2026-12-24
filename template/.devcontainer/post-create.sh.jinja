@@ -35,6 +35,15 @@ zsh_pid=$!
 command -v codex >/dev/null || npm install --global --no-fund --no-audit @openai/codex@0.180.0
 {%- endif %}
 
+# Fill the container's .env once. Write in place: a mounted file cannot be replaced.
+if [ ! -s .env ]; then
+    echo "Creating the .env of the dev container"
+    sed -e "s|<your generated fernet key here>|$(openssl rand -base64 32 | tr '+/' '-_')|" \
+        -e "s|<your generated key here>|$(openssl rand -hex 32)|" \
+        .devcontainer/dotenv/.env.default > .env
+    chmod 600 .env
+fi
+
 # Installs Python, syncs deps, builds the pre-commit envs
 echo "Initializing project"
 task init

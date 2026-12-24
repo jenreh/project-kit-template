@@ -1,8 +1,8 @@
 """Create .env and fill in its generated values. Run by `task init`.
 
-A missing .env is copied from .env.default. A "<your home>" placeholder is replaced
-with the home directory of the current user. REFLEX_SECRET_KEY and the database
-encryption key are written once: a key that is already set is never replaced, so
+A missing or empty .env is copied from .env.default. A "<your home>" placeholder is
+replaced with the home directory of the current user. In a Reflex project,
+REFLEX_SECRET_KEY and the database encryption key are written once: a key that is already set is never replaced, so
 browser sessions survive restarts and encrypted columns stay readable.
 
 The script is only needed once, so it deletes itself after it succeeded.
@@ -41,12 +41,15 @@ def fernet_key() -> str:
 def main() -> None:
     root = Path(__file__).resolve().parents[1]
     env, default = root / ".env", root / ".env.default"
-    exists = env.exists()
+    # Docker leaves an empty .env when the dev container was started first.
+    exists = env.exists() and bool(env.read_text(encoding="utf-8").strip())
     source = env if exists else default
     text = source.read_text(encoding="utf-8") if source.exists() else ""
     updated = text.replace("<your home>", Path.home().as_posix())
     updated = updated.replace(FERNET_PLACEHOLDER, fernet_key())
-    updated = with_secret_key(updated, secrets.token_urlsafe(48))
+    # Only the .env.default of a Reflex project lists the key.
+    if default.exists() and KEY in default.read_text(encoding="utf-8"):
+        updated = with_secret_key(updated, secrets.token_urlsafe(48))
     if not exists or updated != text:
         env.touch(mode=0o600)
         env.write_text(updated, encoding="utf-8")

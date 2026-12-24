@@ -21,6 +21,10 @@ services:
         source: project-cache
         target: /workspaces/{{ project_name }}/.cache
         volume: { nocopy: true }
+      # The container has its own .env. The one of the host stays as it is and is
+      # hidden here. Keep the source in a subfolder: Apple Container loses the project
+      # mount when a file next to it is mounted.
+      - ./dotenv/.env:/workspaces/{{ project_name }}/.env
 {%- if project_type == 'reflex' %}
       - type: volume
         source: reflex-web
@@ -37,13 +41,11 @@ services:
       # Socktainer (Apple Container) relays the socket only at this exact path
       - /var/run/docker.sock:/var/run/docker.sock
 {%- endif %}
-    # Hide the host's virtualenvs from file watchers and recursive scans
-    tmpfs:
-      - /workspaces/{{ project_name }}/.venv:ro
-      - /workspaces/{{ project_name }}/.venv.mac:ro
     environment:
       WORKSPACE: /workspaces/{{ project_name }}
-      # Keep the virtualenv in the dev-state volume: faster than the bind mount
+      DEVCONTAINER: "true"
+      # Keep the virtualenv in the dev-state volume: faster than the bind mount, and
+      # the host never sees it
       UV_PROJECT_ENVIRONMENT: &venv /home/vscode/.persist/.venv
       VIRTUAL_ENV: *venv
       # The uv cache and the dev-state volume are different filesystems
@@ -53,16 +55,12 @@ services:
       CLAUDE_CONFIG_DIR: /home/vscode/.claude
 {%- endif %}
 {%- if project_type == 'reflex' %}
-      PROFILES: local,devcontainer
       # Bun and Node downloaded by Reflex survive rebuilds
       REFLEX_DIR: /home/vscode/.persist/reflex
       # One Reflex process at a time, all of them write to .web
       RUN_LOCK: bash .devcontainer/run-once.sh
 {%- endif %}
 {%- if use_appkit_vault %}
-      # appkit-vault runs on the host. Values in .env override these.
-      AZURE_KEY_VAULT_URL: https://host.docker.internal:8443
-      APPKIT_VAULT_CA_BUNDLE: /home/vscode/.config/appkit/vault-certs/ca.pem
       # Keeps the vault login across rebuilds
       APPKIT_VAULT_CONFIG_DIR: /home/vscode/.persist/vault
 {%- endif %}
@@ -120,10 +118,12 @@ networks:
 volumes:
   # One cache for the dev containers of all projects. Compose warns that another
   # project created these volumes; that is expected.
+  # Apple Container attaches a volume to one running container only. To run several dev
+  # containers there, put DEV_CACHE_PREFIX={{ project_name }} into .devcontainer/.env.
   uv-cache:
-    name: dev-uv-cache
+    name: ${DEV_CACHE_PREFIX:-dev}-uv-cache
   npm-cache:
-    name: dev-npm-cache
+    name: ${DEV_CACHE_PREFIX:-dev}-npm-cache
   dev-state:
     name: {{ project_name }}-dev-state
   project-cache:

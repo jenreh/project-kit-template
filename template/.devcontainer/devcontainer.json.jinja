@@ -17,6 +17,9 @@
 		}
 	],
 {%- endif %}
+	// Runs on the host, in sh or cmd.exe: creates the container's .env when it is
+	// missing, because Docker can only mount a file that exists. post-create.sh fills it.
+	"initializeCommand": "cd . >> \".devcontainer/dotenv/.env\"",
 	"shutdownAction": "stopCompose",
 	"customizations": {
 		"vscode": {
