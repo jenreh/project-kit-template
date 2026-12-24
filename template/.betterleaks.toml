@@ -1,10 +1,7 @@
 # Betterleaks config for this project.
 #
-# Pinned to the Betterleaks v1 line (see .pre-commit-config.yaml). Betterleaks never loads
-# this file on its own, so the pre-commit hook and the CI job pass `--config` explicitly.
-#
-# The expressions below only use helpers that v1 and v2 share (`matchesAny`), so the file
-# keeps working after an upgrade to Betterleaks v2.
+# Betterleaks never loads this file or .betterleaksignore on its own, so the pre-commit
+# hook and the CI job pass `--config` and `--ignore-file` explicitly.
 #
 # How to handle a finding:
 #   - Real secret: remove it, rotate it, and rewrite history if it was pushed.

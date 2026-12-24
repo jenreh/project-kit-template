@@ -6,21 +6,33 @@
 	"service": "app",
 	"remoteUser": "vscode",
 	"workspaceFolder": "/workspaces/{{ project_name }}",
-	"containerEnv": {
-		"WORKSPACE": "/workspaces/{{ project_name }}",
-		// Keep the virtualenv in the dev-state volume: faster than the bind-mounted project
-		"UV_PROJECT_ENVIRONMENT": "/home/vscode/.persist/.venv",
-		"VIRTUAL_ENV": "/home/vscode/.persist/.venv",
-		// The uv cache and the dev-state volume are different filesystems
-		"UV_LINK_MODE": "copy"
-{%- if 'claude' in coding_agents %},
-		// Keep .claude.json inside the persisted ~/.claude volume
-		"CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
+{%- if use_appkit_vault %}
+	// CA certificate that appkit-vault exports on the host, read-only. Compose-backed
+	// dev containers only emit source:target, so :ro goes on the target.
+	"mounts": [
+		{
+			"type": "bind",
+			"source": "${localEnv:HOME}${localEnv:USERPROFILE}/.config/appkit/vault-certs",
+			"target": "/home/vscode/.config/appkit/vault-certs:ro"
+		}
+	],
 {%- endif %}
-	},
+	// Runs on the host, in sh or cmd.exe: creates the container's .env when it is
+	// missing, because Docker can only mount a file that exists. post-create.sh fills it.
+	"initializeCommand": "cd . >> \".devcontainer/dotenv/.env\"",
+	"shutdownAction": "stopCompose",
 	"customizations": {
 		"vscode": {
 			"settings": {
+				"files.watcherExclude": {
+					"**/.cache/**": true,
+{%- if project_type == 'reflex' %}
+					"**/.web/**": true,
+{%- endif %}
+					"**/.venv/**": true,
+					"**/.venv.mac/**": true,
+					"**/node_modules/**": true
+				},
 				"python.defaultInterpreterPath": "/home/vscode/.persist/.venv/bin/python",
 				// zsh-autoswitch-virtualenv activates this .venv; the extension would
 				// also offer a host venv such as .venv.mac
@@ -95,7 +107,10 @@
 {%- endif %}
 {%- if devcontainer_docker %}
 		// Debian trixie has no Moby packages, so use Docker CE
-		"ghcr.io/devcontainers/features/docker-outside-of-docker:1.11.0": { "moby": false },
+		"ghcr.io/devcontainers/features/docker-outside-of-docker:1.11.0": {
+			"moby": false,
+			"socketPath": "/var/run/docker.sock"
+		},
 {%- endif %}
 {%- if include_terraform %}
 {%- if cloud_provider == 'azure' %}
@@ -116,6 +131,6 @@
 		"initialize environment": "bash ./.devcontainer/post-create.sh"
 	},
 	"postAttachCommand": {
-		"install dependencies": "uv sync"
+		"install dependencies": "task sync"
 	}
 }

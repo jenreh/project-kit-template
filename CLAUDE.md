@@ -23,13 +23,13 @@ This repo is a Copier template, not a project. It generates Python projects and 
 - **JSON templates** (`.claude/settings.json.jinja`, `devcontainer.json.jinja`) build lists in loops. Watch the commas: use `{{ "," if not loop.last }}` and the `{%- if %},` pattern already in those files.
 - **Everything must run on Windows.** `_tasks` are argument lists, not shell strings. Host scripts (`scripts/*.py`, `terraform/deploy.py`) use only the standard library. Taskfiles avoid Unix-only tools. Only container scripts (`start.sh`, `.devcontainer/post-create.sh`) may be bash.
 - **User answers end up in shell commands and TOML/YAML**, so every free text question needs a `validator`.
-- **Pins:** GitHub Actions and pre-commit hooks are pinned by commit SHA with a `# frozen: vX.Y.Z` or `# vX.Y.Z` comment. Docker base images are pinned by digest, tools in `.devcontainer/Dockerfile.jinja` by checksum, MCP servers in `.vscode/mcp.json` by exact version. Keep the betterleaks version the same in `.pre-commit-config.yaml` and `02_security_checks.yml`. Dependabot only updates generated projects, so refresh pins here by hand.
+- **Pins:** GitHub Actions and pre-commit hooks are pinned by commit SHA with a `# frozen: vX.Y.Z` or `# vX.Y.Z` comment. Docker base images are pinned by digest, tools in `.devcontainer/Dockerfile.jinja` by checksum, MCP servers in `.vscode/mcp.json` by exact version. Keep the betterleaks version the same in `.pre-commit-config.yaml`, `02_security_checks.yml` and `pyproject.toml.jinja`. Dependabot only updates generated projects, so refresh pins here by hand.
 - **Secrets:** generated projects must stay secure by default. No default accounts, no real secrets in `.env.default`, and keep the `deny` list in `template/.claude/settings.json.jinja`.
 - **Commits:** only use the users account in commits, do not commit as claude, copilot, codex, etc.
 
 ## Checking a change
 
-A PostToolUse hook (`.claude/hooks/render_check.py`, set up in `.claude/settings.json`) runs after every edit to `template/**` or `copier.yml`. It renders three answer sets from the working tree with tasks skipped, parses every rendered JSON, TOML, YAML and Python file, and checks that feature files are present or excluded as expected. If it reports a problem, fix it before you go on. When you add a question or a conditional file, add it to the variants and the expected file lists in that script.
+A PostToolUse hook (`.claude/hooks/render_check.py`, set up in `.claude/settings.json` for Claude Code and `.codex/hooks.json` for Codex) runs after every edit to `template/**` or `copier.yml`. It renders three answer sets from the working tree with tasks skipped, parses every rendered JSON, TOML, YAML and Python file, and checks that feature files are present or excluded as expected. If it reports a problem, fix it before you go on. When you add a question or a conditional file, add it to the variants and the expected file lists in that script.
 
 Run it by hand:
 

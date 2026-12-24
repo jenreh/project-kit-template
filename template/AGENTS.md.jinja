@@ -46,11 +46,9 @@
   its full GitHub URL, never with a relative path:
   `https://github.com/{{ github_owner }}/{{ project_name }}/blob/main/<path>?raw=true`.
   The file then also shows outside the repository, for example on a package page.
-{%- if include_docs %}
   Pages in `docs/` are the exception: they are a pypress site, so use relative
   paths there, and add each new page to the sidebar in `docs/pypress.json`.
-{%- endif %}
-- Draw diagrams as SVG files{% if include_docs %} in `docs/`{% endif %} and embed them as images. Keep
+- Draw diagrams as SVG files in `docs/` and embed them as images. Keep
   them professional, clean and high quality: a consistent grid, palette and
   font, readable labels, aligned connectors and no overlaps. Render each diagram
   and look at it before you commit it.
@@ -76,7 +74,7 @@
   doesn't show that it checks anything.
 - If an existing test fails, fix the code unless the test contradicts the
   intended behavior.
-- Keep diffs small. Update README{% if include_docs %} or docs/{% endif %} when behavior changes.
+- Keep diffs small. Update README or docs/ when behavior changes.
 - After a complex change, such as one across several modules or with new
   classes or branching, always check whether the code can be simplified
 {%- if jenreh %}, using

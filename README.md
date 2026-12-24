@@ -35,7 +35,7 @@ copier copy --trust gh:jenreh/project-kit-template my-project
 cd my-project && task init
 ```
 
-`task init` installs the pinned Python version, syncs the dependencies and installs the pre-commit hooks. Scripts that are only needed once delete themselves after they succeeded: `scripts/init_env.py` after the first `task init` of a reflex project, and `scripts/github_publish.py` after the first push. In a later clone, create `.env` with `cp .env.default .env`. Then:
+`task init` installs the pinned Python version, syncs the dependencies and installs the pre-commit hooks. Scripts that are only needed once delete themselves after they succeeded: `scripts/init_env.py` after the first `task init`, and `scripts/github_publish.py` after the first push. In a later clone, create `.env` with `cp .env.default .env`. Then:
 
 | Project type | Next step |
 | --- | --- |
@@ -75,6 +75,7 @@ cd my-project && task init
 | `use_devcontainer` | `true` | any project type. The DB service is added only when there is a database. |
 | `include_docker` | `true` for reflex | Dockerfile and docker tasks. Reflex also gets a compose file. Ships a `.dockerignore`. |
 | `devcontainer_docker` | `false` | asked with dev container and Docker. Mounts the host Docker daemon into the dev container. |
+| `use_appkit_vault` | `false` | reflex only. Local secrets from [appkit-vault](https://github.com/jenreh/appkit-vault). |
 | `include_terraform` | `false` | `terraform/` with the state storage bootstrap, a skeleton for your infrastructure and the `dev:` / `prod:` deploy tasks |
 | `cloud_provider` | `azure` | asked with `include_terraform`. `azure` or `aws`. |
 | `include_docs` | `true` for Python | `docs/` folder with a [pypress](https://github.com/jenreh/pypress) site, `task docs:serve` and `task docs:build` |
@@ -93,7 +94,7 @@ Run `task` in a generated project to list everything. You only get the namespace
 
 | Task | What it does |
 | --- | --- |
-| `task init` | install Python, sync dependencies, create `.env` with a `REFLEX_SECRET_KEY` and a database encryption key (reflex), install pre-commit hooks |
+| `task init` | install Python, sync dependencies, create `.env` (reflex: with a `REFLEX_SECRET_KEY` and a database encryption key), install pre-commit hooks |
 | `task test` / `lint` / `format` / `typecheck` | pytest with coverage, ruff and ty, for the whole project including `components/*` |
 | `task <component>:test` / `<component>:lint` / ... | the same for one component, after you add an include for it (see [How it works](#how-it-works)) |
 | `task pre-commit` | run all hooks, including betterleaks, on every file |
@@ -189,6 +190,12 @@ Skills that only matter for one project go in `.agents/skills/`. Codex and Copil
 
 The container uses zsh with antidote (Zephyr and `jenreh/zsh-utils`) and starship. fzf, zoxide, go-task and uv are pinned in `.devcontainer/Dockerfile`. A `<project>-dev-state` volume mounted at `~/.persist` keeps the pre-commit and antidote caches, the uv-managed Python and the agent logins and plugins (`~/.claude`, `~/.copilot`, `~/.codex`) across rebuilds. The uv, npm and bun downloads are in the volumes `dev-uv-cache` and `dev-npm-cache`, which the dev containers of all projects share.
 
+It runs on Docker Desktop, OrbStack and Apple Container (through [socktainer](https://github.com/socktainer/socktainer)). Each engine keeps its own volumes. Apple Container can attach a volume to only one running container, so a second dev container does not start while the first one uses the shared caches. Give the project its own caches there with `DEV_CACHE_PREFIX=<project>` in `.devcontainer/.env`. For speed, the virtualenv, `.cache` and Reflex's `.web` are in volumes and not in the bind-mounted project. The host does not see the container's virtualenv.
+
+The container has its own `.env`. It is stored in `.devcontainer/dotenv/.env`, ignored by git, and mounted as `.env` in the container. The first start creates it from `.devcontainer/dotenv/.env.default` with the login of the `db` service, if there is one, and generated keys in a reflex project. The `.env` of the host is neither read nor changed, so both can have different values. Delete `.devcontainer/dotenv/.env` and rebuild the container to get the defaults back. In a reflex project this also creates a new database encryption key, so encrypted columns can no longer be read.
+
+With `use_appkit_vault`, the container reads secrets from an appkit-vault on the host at `https://host.docker.internal:8443`. Start the vault once before you open the container, because it mounts `~/.config/appkit/vault-certs`. On Apple Container, also run `appkit-vault agent install --container-dns` once on the Mac.
+
 </details>
 
 <details>
@@ -204,7 +211,7 @@ The container uses zsh with antidote (Zephyr and `jenreh/zsh-utils`) and starshi
 
 ## Security
 
-Generated projects are secure by default and ship a `SECURITY.md` with a deployment checklist. Reflex projects have **no default accounts**: `task admin:bootstrap` creates the first administrator from `<secret_prefix>-admin-email` and `<secret_prefix>-admin-password`. Updating an older project with `copier update` adds a migration that deactivates the old shared `admin` account if its password was never changed.
+Generated projects are secure by default and ship a `SECURITY.md` with a deployment checklist. Reflex projects have **no default accounts**: `task admin:bootstrap` creates the first administrator from `<secret_prefix>-admin-email` and `<secret_prefix>-admin-password`. Updating an older project with `copier update` adds a migration that deactivates the old shared `admin` account if its password was never changed. It also adds the migration to appkit 2. Run `task db:upgrade`; some users may have to sign in again. Code of your own that imports from `appkit_user` may need the changes in the [appkit 2 migration guide](https://github.com/jenreh/appkit-user/blob/main/docs/user/migration-2.0.md).
 
 ## Shell helper
 

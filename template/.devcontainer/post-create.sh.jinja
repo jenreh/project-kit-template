@@ -5,6 +5,8 @@ set -eu
 cd "$WORKSPACE"
 # Configure git to allow the workspace as a safe directory
 git config --global --add safe.directory "$WORKSPACE"
+# Host and guest inode numbers differ for unchanged files; don't rehash them all
+git config --global core.checkStat minimal
 # A ~/.gitconfig copied in from the host can point the GitHub credential helper at a
 # host-only gh path; drop it so VS Code's forwarded credential helper is used
 for host in https://github.com https://gist.github.com; do
@@ -13,8 +15,12 @@ done
 
 # The volume only copies the image's folders when it is new; recreate any missing ones
 mkdir -p "$HOME"/.persist/{cache,uv{% for agent in coding_agents %},{{ agent }}{% endfor %}}
-# The shared cache volumes keep the owner they were created with
-sudo chown vscode:vscode /cache/uv /cache/npm
+# New volumes start out owned by root; the shared caches keep their first owner
+sudo chown vscode:vscode /cache/uv /cache/npm .cache{% if project_type == 'reflex' %} .web{% endif %}
+# Socktainer's ext4 volumes start with a root-only lost+found
+for dir in .cache{% if project_type == 'reflex' %} .web{% endif %}; do
+    sudo rmdir "$dir/lost+found" 2>/dev/null || true
+done
 
 echo "Setting up zsh"
 cp "$WORKSPACE"/.devcontainer/.zsh_plugins.txt "$HOME"/.zsh_plugins.txt
@@ -26,8 +32,17 @@ zsh_pid=$!
 
 # Codex CLI (npm comes from the node feature); already there after a restart.
 # Pinned like every other tool; bump the version here to update it.
-command -v codex >/dev/null || npm install --global --no-fund --no-audit @openai/codex@0.179.0
+command -v codex >/dev/null || npm install --global --no-fund --no-audit @openai/codex@0.180.0
 {%- endif %}
+
+# Fill the container's .env once. Write in place: a mounted file cannot be replaced.
+if [ ! -s .env ]; then
+    echo "Creating the .env of the dev container"
+    sed -e "s|<your generated fernet key here>|$(openssl rand -base64 32 | tr '+/' '-_')|" \
+        -e "s|<your generated key here>|$(openssl rand -hex 32)|" \
+        .devcontainer/dotenv/.env.default > .env
+    chmod 600 .env
+fi
 
 # Installs Python, syncs deps, builds the pre-commit envs
 echo "Initializing project"

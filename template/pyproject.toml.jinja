@@ -16,16 +16,16 @@ classifiers = [
 
 dependencies = [
 {%- if project_type == 'reflex' %}
-    # appkit-commons 2.0.0 does not work with appkit-user 1.24 (module public_path is gone).
-    "appkit-commons>=1.24.0,<2",
-    "appkit-user>=1.24.0",
-    "appkit-mantine>=1.24.0",
+    "appkit-auth>=2.0.1",
+    "appkit-commons{% if use_appkit_vault %}[azure,cli]{% endif %}>=2.0.1",
+    "appkit-user>=2.0.1",
+    "appkit-mantine>=1.25.0",
     "psycopg[binary,pool]>=3.3.10",
-    "reflex>=0.12.1",
+    "reflex>=0.12.1.post1",
     "sqlalchemy>=2.1.10",
     "alembic>=1.20.1",
 {%- else %}
-    "fastmcp>=4.2.10",
+    "fastmcp>=4.2.11",
     "typer>=0.29.5",
     "rich>=15.0.0",
     "pydantic>=2.14.4",
@@ -45,19 +45,18 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "betterleaks>=2.0.3",
     "bump-my-version>=1.8.8",
     "git-cliff>=2.14.2",
     "pre-commit>=4.7.0",
-{%- if include_docs %}
     "pypress-toolkit>=1.0.2",
-{%- endif %}
-    "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
     "pytest-cov>=7.1.0",
     "pytest-httpserver>=1.2.1",
+    "pytest>=9.2.0",
     "ruff>=0.17.8",
     "ty>=1.5.0",
-    "types-PyYAML>=6.0.12.20261220",
+    "types-PyYAML>=6.0.12.20261223",
 ]
 
 [project.scripts]

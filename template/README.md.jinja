@@ -65,7 +65,7 @@ Then `task my-component:test` tests only this component, and `task api:build` bu
 image from `services/api/Dockerfile`. Include the other taskfiles only once. They have no
 variables for a second target.
 
-{% if include_docs %}## Documentation
+## Documentation
 
 The documentation is plain Markdown in `docs/`, shown as a website by
 [pypress](https://github.com/jenreh/pypress). `docs/pypress.json` sets the
@@ -76,7 +76,7 @@ task docs:serve   # preview with live reload
 task docs:build   # static website in site/
 ```
 
-{% endif %}{% if include_terraform %}## Infrastructure
+{% if include_terraform %}## Infrastructure
 
 `terraform/` holds the {{ 'AWS' if cloud_provider == 'aws' else 'Azure' }} infrastructure. `terraform/bootstrap/` creates the storage for the
 Terraform state, and `terraform/main.tf` is where your own resources go.

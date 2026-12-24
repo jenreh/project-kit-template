@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "^apply_patch$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run --quiet --script \"$(git rev-parse --show-toplevel)/.claude/hooks/render_check.py\"",
+            "timeout": 120
+          }
+        ]
+      }
+    ]
+  }
+}

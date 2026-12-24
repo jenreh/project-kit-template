@@ -117,6 +117,14 @@ devcontainer_docker:
   default: false
   when: "{{ use_devcontainer and include_docker }}"
 
+use_appkit_vault:
+  type: bool
+  help: >-
+    Support appkit-vault (local Key Vault) for secrets in local development? The dev
+    container needs a vault that has run once on the host.
+  default: false
+  when: "{{ project_type == 'reflex' }}"
+
 include_terraform:
   type: bool
   help: Include the terraform/ scaffold + cloud deploy task
@@ -211,8 +219,6 @@ _exclude:
   - "{% if project_type != 'reflex' %}/configuration{% endif %}"
   - "{% if project_type != 'reflex' %}/assets{% endif %}"
   - "{% if project_type != 'reflex' %}/components{% endif %}"
-  - "{% if project_type != 'reflex' %}/.env.default{% endif %}"
-  - "{% if project_type != 'reflex' %}/scripts/init_env.py{% endif %}"
   # github workflows: docker-publish ↔ include_docker; pypi-publish ↔ python libs
   - "{% if not include_docker %}/.github/workflows/04_build_and_publish_docker_image.yml{% endif %}"
   - "{% if project_type != 'python' %}/.github/workflows/05_publish_to_pypi.yml{% endif %}"
@@ -225,6 +231,7 @@ _exclude:
   - "{% if not (project_type == 'reflex' or include_db) %}/alembic.ini{% endif %}"
   - "{% if project_type != 'reflex' %}/alembic/versions/2025_12_30_appkit_user_0.10.0.py{% endif %}"
   - "{% if project_type != 'reflex' %}/alembic/versions/2026_11_02_appkit_user_1.18.0.py{% endif %}"
+  - "{% if project_type != 'reflex' %}/alembic/versions/2026_12_23_appkit_auth_2.0.py{% endif %}"
   # docker (root files only; .devcontainer/ Dockerfile + compose are separate).
   # The Dockerfile branches on project_type; compose and start.sh are reflex-only.
   - "{% if not include_docker %}/Dockerfile{% endif %}"
@@ -235,6 +242,7 @@ _exclude:
   # devcontainer (available for any project type)
   - "{% if not use_devcontainer %}/.devcontainer{% endif %}"
   - "{% if not (project_type == 'reflex' or include_db) %}/.devcontainer/initdb{% endif %}"
+  - "{% if project_type != 'reflex' %}/.devcontainer/run-once.sh{% endif %}"
   # terraform — taskfiles/Taskfile.terraform.yaml always ships and is switched on via
   # the includes block in Taskfile.dist.yml. terraform/deploy.py is rendered for the
   # chosen cloud_provider, so only the terraform/ scaffold itself is gated.

@@ -89,3 +89,10 @@ RUN set -eu; \
 # Package caches that the dev containers of all projects share. New volumes take over
 # the owner of these folders (dev-uv-cache and dev-npm-cache in docker-compose.yml).
 RUN install -d -o vscode -g vscode /cache /cache/uv /cache/npm
+{%- if devcontainer_docker %}
+
+# The host socket is mounted at /var/run/docker.sock. The Docker feature puts its
+# non-root proxy on a second path, so it does not replace the mounted socket.
+ENV TARGET_SOCKET=/var/run/docker-client.sock
+ENV DOCKER_HOST=unix://${TARGET_SOCKET}
+{%- endif %}

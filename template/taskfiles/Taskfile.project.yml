@@ -42,9 +42,10 @@ tasks:
       - uv python install {{.PYTHON_VERSION}}
       - echo "📦 Syncing dependencies..."
       - task: sync
-      # Only reflex projects have this script. It creates .env with REFLEX_SECRET_KEY and
-      # the database encryption key, and deletes itself afterwards.
-      - if [ -f scripts/init_env.py ]; then uv run python scripts/init_env.py; fi
+      # Creates .env from .env.default, in reflex projects with REFLEX_SECRET_KEY and
+      # the database encryption key, and deletes itself afterwards. The dev container has
+      # its own .env, so there the script stays for the first task init on the host.
+      - if [ -f scripts/init_env.py ] && [ "$DEVCONTAINER" != "true" ]; then uv run python scripts/init_env.py; fi
       - git rev-parse --git-dir >/dev/null 2>&1 || git init -b main
       # Hooks stay on the reviewed SHAs in .pre-commit-config.yaml; Dependabot updates them.
       - echo "🔒 Installing pre-commit hooks..."
